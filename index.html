@@ -263,6 +263,14 @@ html[data-ea-theme=dark] #eaCalendar .calPaper{--cal-paper:#17283c;--cal-ink:#ee
 #eaCalDetail strong{display:block;color:var(--cal-accent);margin-bottom:5px}
 @media(max-width:350px){#eaTopNav{gap:4px;padding:6px}#eaTopNav .eaNavTab{padding:7px 6px;font-size:12px}#eaTopNav .eaNavBrand{font-size:14px}#eaTopNav #eaThemeOpen{width:36px;height:36px}}
 @media print{#eaTopNav,#eaCalendar{display:none!important}}
+</style><style id="eaViewMotion">
+/* Transitions use only opacity and transform; existing theme and page content remain unchanged. */
+#eaTopNav .eaNavTab{transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease,box-shadow 180ms ease}
+#eaTopNav .eaNavTab.active{animation:eaNavPulse 400ms ease-out}
+@keyframes eaNavPulse{0%{box-shadow:0 0 0 0 #d7ac6477}100%{box-shadow:0 0 0 6px transparent}}
+body.ea-view-switching{overflow-x:clip}
+body.ea-view-switching>main,body.ea-view-switching>#eaCalendar{pointer-events:none}
+@media(prefers-reduced-motion:reduce){#eaTopNav .eaNavTab{transition:none!important;animation:none!important}}
 </style>
 
 <script id="eaCalendarNavigationScript">
@@ -295,7 +303,26 @@ for(let d=1;d<=new Date(year,month+1,0).getDate();d++){let b=document.createElem
 const event=events.find(e=>e.date===iso(year,month,d));if(event){const dot=document.createElement('span');dot.className='eaEventDot';dot.style.setProperty('--event-color',colors[event.type]);b.append(dot)}
 b.onclick=()=>{selected=d;full=false;grid.querySelectorAll('.eaDay').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.day)===d)));details()};grid.append(b)}
 const legend=$('eaCalLegend');legend.replaceChildren();colors.forEach((color,i)=>{const e=document.createElement('span'),dot=document.createElement('i');dot.style.background=color;e.append(dot,t[6+i]);legend.append(e)});details()}
-function showCalendar(on){if(on===!panel.hidden)return;if(on){shopScroll=scrollY;document.body.classList.add('eaCalendarView');panel.hidden=false;selected=null;full=false;render()}else{panel.hidden=true;document.body.classList.remove('eaCalendarView')}shop.classList.toggle('active',!on);cal.classList.toggle('active',on);shop.setAttribute('aria-pressed',String(!on));cal.setAttribute('aria-pressed',String(on));window.scrollTo({top:on?0:shopScroll,behavior:'instant'});}
+const storefront=document.querySelector('body > main'),motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+let desiredCalendar=!panel.hidden,changingView=false;
+function markView(on){shop.classList.toggle('active',!on);cal.classList.toggle('active',on);shop.setAttribute('aria-pressed',String(!on));cal.setAttribute('aria-pressed',String(on));}
+function swapView(on){if(on){shopScroll=scrollY;document.body.classList.add('eaCalendarView');panel.hidden=false;selected=null;full=false;render()}else{panel.hidden=true;document.body.classList.remove('eaCalendarView')}window.scrollTo(0,on?0:shopScroll);}
+async function panelMotion(element,frames,duration){
+ if(motionPreference.matches||!element||typeof element.animate!=='function')return;
+ let animation,timer;try{animation=element.animate(frames,{duration,easing:'cubic-bezier(.22,.78,.26,1)',fill:'both'});await Promise.race([animation.finished.catch(()=>{}),new Promise(resolve=>{timer=setTimeout(resolve,duration+100)})]);}catch(e){}finally{clearTimeout(timer);if(animation)animation.cancel();}
+}
+function revealDays(){if(motionPreference.matches)return;const days=panel.querySelectorAll('.eaDay');days.forEach((day,i)=>{if(typeof day.animate==='function'){try{day.animate([{opacity:.15,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:200,delay:Math.floor(i/7)*22,easing:'ease-out'});}catch(e){}}});}
+async function showCalendar(on){
+ desiredCalendar=on;markView(on);if(changingView)return;changingView=true;
+ document.body.classList.add('ea-view-switching');
+ try{while(desiredCalendar!==!panel.hidden){
+ const target=desiredCalendar,leaving=panel.hidden?storefront:panel;
+ if(!motionPreference.matches)await panelMotion(leaving,[{opacity:1,transform:'translate3d(0,0,0)'},{opacity:0,transform:'translate3d('+(target?-22:22)+'px,8px,0)'}],180);
+ if(target!==desiredCalendar)continue;
+ swapView(target);const arriving=target?panel:storefront;if(target)revealDays();
+ if(!motionPreference.matches)await panelMotion(arriving,[{opacity:0,transform:'translate3d('+(target?22:-22)+'px,12px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],320);
+ }}finally{changingView=false;document.body.classList.remove('ea-view-switching');markView(!panel.hidden);}
+}
 function move(delta){const d=new Date(year,month+delta,1);year=d.getFullYear();month=d.getMonth();selected=null;full=false;render()}
 shop.onclick=()=>showCalendar(false);cal.onclick=()=>showCalendar(true);$('eaCalPrev').onclick=()=>move(-1);$('eaCalNext').onclick=()=>move(1);$('eaCalFull').onclick=()=>{full=!full;selected=null;panel.querySelectorAll('.eaDay').forEach(b=>b.setAttribute('aria-pressed','false'));details()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!document.querySelector('dialog[open]'))showCalendar(false)});
