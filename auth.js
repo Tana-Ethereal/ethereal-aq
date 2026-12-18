@@ -57,10 +57,11 @@
   }
   async function admin(action, payload = {}) {
     if (!(await session())) throw new Error('Sign in first.');
+    if (action==='save_item_v6') return unwrap(client.rpc('ethereal_save_item_v6',{p:payload}));
     return unwrap(client.rpc('ethereal_admin_v4', { action, payload }));
   }
   async function catalog() {
-    return unwrap(client.rpc('ethereal_catalog_v5'));
+    return unwrap(client.rpc('ethereal_catalog_v6'));
   }
   async function createOrder(item, requestId) {
     if (!(await session())) throw new Error('Sign in first.');
@@ -69,6 +70,10 @@
       p_price: item.price, p_currency: item.currency
     }));
   }
+  async function checkout(lines) {
+    if (!(await session())) throw new Error('Sign in first.');
+    return unwrap(client.rpc('ethereal_cart_v6', {p_items:lines}));
+  }
   async function myOrders() {
     if (!(await session())) throw new Error('Sign in first.');
     return unwrap(client.rpc('ethereal_my_orders_v5'));
@@ -76,5 +81,5 @@
   async function logout() {
     await unwrap(ready().signOut());
   }
-  window.ETH = Object.freeze({register, signIn, user, session, role, connectDiscord, admin, catalog, createOrder, myOrders, logout});
+  window.ETH = Object.freeze({register, signIn, user, session, role, connectDiscord, admin, catalog, createOrder, checkout, myOrders, logout});
 })();
