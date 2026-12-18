@@ -1,58 +1,82 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ethereal AQ — Owner Panel</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ethereal AQ — Admin V4</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#45382e,#1d161c 55%,#111016);color:#e9decb;font:15px system-ui,sans-serif;padding:20px;display:grid;place-items:center}main{max-width:600px;width:100%;background:#201b1b;border:1px solid #a88248;border-top:4px solid #c9a465;border-radius:6px;padding:24px;box-shadow:0 16px 40px #0007}header{text-align:center;border-bottom:1px solid #6f5332;padding-bottom:16px}h1{font:700 28px Georgia,serif;color:#e9c586;margin:6px 0}h2{font-size:17px;margin:18px 0 12px}.mark{font-size:27px;color:#d5ac6c}.muted{color:#c5b29a}dl{margin:0;border:1px solid #624b38;border-radius:5px;overflow:hidden}dl div{padding:12px;display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #624b38}dl div:last-child{border:0}dt{color:#c5b29a}dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:0}.owner{color:#d9b5ff;font-weight:700}a{color:#efcc89}button,.action{font:600 14px system-ui;cursor:pointer;display:block;width:100%;text-align:center;min-height:44px;padding:12px;margin:12px 0 0;border:1px solid #795f48;border-radius:5px;color:#e8d9c5;background:#302722;text-decoration:none}button:disabled{opacity:.6}a:focus-visible,button:focus-visible{outline:2px solid #efcc89;outline-offset:3px}[hidden]{display:none!important}footer{text-align:center;margin-top:20px;padding-top:14px;border-top:1px solid #6f5332}#notice{line-height:1.5;text-align:center}
-</style>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="auth.js?v=3"></script>
-</head><body><main>
-<header><span class="mark" aria-hidden="true">☾</span><h1>ETHEREAL AQ</h1><div class="muted">Owner Panel</div></header>
-<p id="notice" role="status" aria-live="polite">Checking access…</p>
-<section id="panel" hidden>
-<h2>Account</h2><dl>
-<div><dt>Player</dt><dd id="player"></dd></div>
-<div><dt>Role</dt><dd class="owner">OWNER</dd></div>
-<div><dt>Discord</dt><dd id="discord"></dd></div>
-</dl>
-<p class="muted">Account access verified. Store administration tools are not configured yet.</p>
-<a class="action" href="Login.html">My Account</a>
-<button id="logout" type="button">Log out</button>
-</section>
-<a id="back" class="action" href="Login.html" hidden>Back to Account</a>
-<footer><a href="index.html">Back to Store</a></footer>
-</main>
+:root{color-scheme:dark;--gold:#e9c586;--line:#594333;--muted:#bcafa0;--panel:#211b1b}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#45372c,#171219 55%,#0f0e13);color:#eee0ce;font:14px system-ui,sans-serif;min-height:100dvh}a{color:var(--gold)}button,input,select{font:inherit;min-height:42px;border:1px solid #745c45;border-radius:5px;color:#eee0ce;background:#221b19;padding:9px}button{cursor:pointer;font-weight:600}button:disabled{opacity:.5;cursor:wait}button:hover:not(:disabled){border-color:var(--gold)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}header{background:#201919;border-bottom:2px solid #947044;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font:700 22px Georgia,serif;margin:0;color:var(--gold)}.brand small{color:var(--muted)}.owner{color:#d9b5ff;font-weight:700}.toplinks{display:flex;align-items:center;gap:12px}main{max-width:1050px;margin:0 auto;padding:20px 16px}nav{display:flex;gap:6px;overflow:auto;padding-bottom:10px}nav button{white-space:nowrap;background:#2d2420}nav button[aria-current=true]{background:#e3c58a;color:#372519;border-color:#e3c58a}section{border:1px solid var(--line);border-top:3px solid #b59358;background:var(--panel);border-radius:6px;padding:18px;margin-top:8px}h2{font:700 22px Georgia,serif;color:var(--gold);margin:0 0 16px}h3{font-size:15px;margin:18px 0 10px}.muted,small{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.stat{border:1px solid var(--line);padding:13px;border-radius:5px}.stat strong{display:block;font-size:24px;color:var(--gold);margin-top:4px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:grid;gap:6px;min-width:0}.field input,.field select{width:100%;min-width:0;font-size:16px}form{border:1px solid var(--line);padding:14px;border-radius:5px;margin-bottom:16px}.primary{background:#7e3035;border-color:#aa794a;color:#fff4df}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.list{display:grid;gap:8px}.entry{border:1px solid var(--line);border-radius:5px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.entry strong,.entry small{display:block;overflow-wrap:anywhere}.entry small{margin-top:4px}.entry label{display:flex;align-items:center;gap:6px}.entry select{max-width:100%}.entry .buttons{margin:0}.search{width:100%;margin:0 0 12px;font-size:16px}.notice{padding:12px;border:1px solid var(--line);border-radius:5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.notice.error{border-color:#c86d72;color:#ffb5b5}.notice.ok{color:#9ad6aa}.empty{color:var(--muted);padding:12px 0}[hidden]{display:none!important}@media(max-width:600px){main{padding:12px}section{padding:13px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.entry{align-items:flex-start}header{padding:12px}.toplinks{font-size:13px}h1{font-size:20px}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="auth.js?v=4"></script></head>
+<body><header><div class="brand"><h1>☾ ETHEREAL AQ</h1><small>Owner Panel · V4</small></div><div class="toplinks"><span id="identity" class="owner"></span><a href="Login.html">My Account</a><button id="logout" hidden>Log out</button></div></header>
+<main><p id="notice" class="notice" role="status" aria-live="polite">Checking access…</p><a id="back" href="Login.html" hidden>Back to Account</a><div id="app" hidden><nav id="nav" aria-label="Administration"></nav><section id="view"></section><p class="muted"><a href="index.html">Back to Store</a></p></div></main>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
- const $=id=>document.getElementById(id);
- let revision=0;
- async function verify(){
-  const check=++revision;
-  $('panel').hidden=true; $('back').hidden=true;
-  $('notice').textContent='Checking access…';
-  try {
-   if(!window.ETH)throw new Error('Authentication service unavailable.');
-   if(!await ETH.session()){if(check===revision){$('notice').textContent='Sign in first.';$('back').hidden=false;}return;}
-   const u=await ETH.user();
-   if(!u)throw new Error('Session unavailable.');
-   const role=await ETH.role();
-   if(check!==revision)return;
-   if(role!=='owner'){$('notice').textContent='Access denied. Owner account required.';$('back').hidden=false;return;}
-   $('player').textContent=u.user_metadata?.ign || u.email || 'Player';
-   $('discord').textContent=u.identities?.some(i=>i.provider==='discord')?'Connected':'Not connected';
-   $('notice').textContent=''; $('panel').hidden=false;
-  }catch(e){if(check===revision){$('notice').textContent='Unable to verify access. Please sign in again or retry.';$('back').hidden=false;}}
+ const $=id=>document.getElementById(id), view=$('view'), nav=$('nav');
+ const tabs=['Dashboard','Users','Roles','Items','Orders','Store','Activity Logs'];
+ let data, tab='Dashboard', busy=false, revision=0, me, editing=null;
+ function el(tag, text='', cls=''){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
+ function put(tag,text,cls,parent=view){const n=el(tag,text,cls);parent.append(n);return n}
+ function say(msg='',kind=''){const n=$('notice');n.textContent=msg;n.hidden=!msg;n.className='notice '+kind}
+ function button(text,fn,parent,cls=''){const b=put('button',text,cls,parent);b.type='button';b.onclick=fn;b.disabled=busy;return b}
+ function field(form,name,label,value='',choices=null,type='text'){
+  const w=put('label','','field',form);w.append(el('span',label));const n=el(choices?'select':'input');n.name=name;
+  if(choices)for(const c of choices){const o=el('option',Array.isArray(c)?c[1]:c);o.value=Array.isArray(c)?c[0]:c;n.append(o)}
+  else{n.type=type;n.maxLength=100;n.required=true;if(type==='number'){n.min='0';n.max='99999999';n.step='.01'}}
+  n.value=value;w.append(n);return n
  }
- $('logout').onclick=async()=>{
-  ++revision; $('panel').hidden=true; $('back').hidden=true;
-  $('notice').textContent='Signing out…';
-  try{await ETH.logout();location.replace('Login.html');}
-  catch(e){$('notice').textContent='Unable to sign out. Please retry from your account.';$('back').hidden=false;}
- };
- window.addEventListener('pageshow',e=>{if(e.persisted)verify();});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){++revision;$('panel').hidden=true;}else verify();});
+ function formBox(title){put('h3',title);const f=put('form','');const g=put('div','','grid',f);return [f,g]}
+ function formSubmit(f,caption,fn){const row=put('div','','buttons',f);const b=put('button',caption,'primary',row);b.type='submit';b.disabled=busy;f.onsubmit=e=>{e.preventDefault();fn(Object.fromEntries(new FormData(f)))};return row}
+ function entry(list,title,sub){const row=put('div','','entry',list);const left=put('div','','',row);put('strong',title,'',left);put('small',sub,'',left);return row}
+ function date(v){return v?new Date(v).toLocaleString():'—'}
+ function money(x){return new Intl.NumberFormat('en',{style:'currency',currency:x.currency}).format(Number(x.price??x.amount))}
+ function listWithSearch(records, match, draw, placeholder){
+  const search=put('input','','search');search.type='search';search.placeholder=placeholder;search.setAttribute('aria-label',placeholder);
+  const list=put('div','','list');function populate(){list.replaceChildren();const items=records.filter(x=>match(x).toLowerCase().includes(search.value.toLowerCase()));if(!items.length)put('p','No results.','empty',list);else items.forEach(x=>draw(list,x))}
+  search.oninput=populate;populate()
+ }
+ function fillNav(){nav.replaceChildren();for(const t of tabs){const b=button(t,()=>{tab=t;editing=null;render()},nav);b.setAttribute('aria-current',String(tab===t))}}
+ function render(){if(!data)return;fillNav();view.replaceChildren();put('h2',tab);
+  if(tab==='Dashboard'){
+   const stats=put('div','','stats');for(const [k,label] of [['users','Users'],['items','Items'],['orders','Orders'],['pending','Pending']]){const c=put('div','','stat',stats);put('small',label,'',c);put('strong',String(data.counts[k]),'',c)}
+   put('h3','Store status');put('p',data.settings.store_name+' — '+data.settings.store_status);
+   put('p','Internal administration. The public storefront and payments are not connected yet.','muted');
+  }else if(tab==='Users'||tab==='Roles'){
+   const roles=tab==='Roles';put('p','Showing up to 200 most recently created accounts.','muted');
+   listWithSearch(data.users,x=>[x.name,x.email,x.role,x.id].join(' '),(list,x)=>{
+    const row=entry(list,x.name||x.email||'Unnamed account',(x.email||'No email')+' · '+x.role.toUpperCase()+' · '+date(x.created_at));
+    if(roles&&x.role!=='owner'&&x.id!==me.id){const box=put('div','','buttons',row);const select=el('select');select.setAttribute('aria-label','Role for '+(x.name||x.email||x.id));['player','support','staff'].forEach(r=>{const o=el('option',r.toUpperCase());o.value=r;select.append(o)});select.value=x.role;box.append(select);button('Save role',()=>{if(confirm('Change this account role to '+select.value+'?'))mutate('set_role',{id:x.id,role:select.value})},box)}
+   },'Search users');
+  }else if(tab==='Items'){
+   const x=editing||{};const [f,g]=formBox(editing?'Edit item':'New item');field(g,'name','Name',x.name||'');field(g,'category','Category',x.category||'');field(g,'price','Price',x.price??'',null,'number');field(g,'currency','Currency',x.currency||'BRL',['BRL','USD']);field(g,'active','Status',String(x.active??true),[['true','Active'],['false','Archived']]);const row=formSubmit(f,'Save item',p=>mutate('save_item',{...p,id:x.id||'',active:p.active==='true'}));if(editing)button('Cancel',()=>{editing=null;render()},row);
+   put('h3','Items');put('p','Latest 200 items. Archive items instead of deleting them.','muted');
+   listWithSearch(data.items,x=>x.name+' '+x.category,(list,x)=>{const row=entry(list,x.name,x.category+' · '+money(x)+' · '+(x.active?'Active':'Archived'));button('Edit',()=>{editing=x;render();view.scrollIntoView({block:'start'})},row)},'Search items');
+  }else if(tab==='Orders'){
+   const active=data.items.filter(x=>x.active);put('p','Manual orders only. No automatic payment or checkout.','muted');
+   if(active.length){const [f,g]=formBox('New manual order');field(g,'customer','Customer / player name');field(g,'item_id','Item',active[0].id,active.map(x=>[x.id,x.name+' — '+money(x)]));formSubmit(f,'Create order',p=>mutate('new_order',p))}else put('p','Create an active item before registering an order.','muted');
+   put('h3','Orders');listWithSearch(data.orders,x=>x.customer+' '+x.item_name+' '+x.status,(list,x)=>{const row=entry(list,x.customer+' — '+x.item_name,money(x)+' · '+date(x.created_at));const box=put('div','','buttons',row);const s=el('select');s.setAttribute('aria-label','Order status');['pending','in_progress','completed','cancelled'].forEach(v=>{const o=el('option',v.replace('_',' '));o.value=v;s.append(o)});s.value=x.status;box.append(s);button('Save status',()=>mutate('order_status',{id:x.id,status:s.value}),box)},'Search orders');
+  }else if(tab==='Store'){
+   const [f,g]=formBox('Internal store settings');field(g,'store_name','Store name',data.settings.store_name);field(g,'store_status','Status',data.settings.store_status,['open','closed','maintenance']);formSubmit(f,'Save settings',p=>mutate('save_settings',p));put('p','These settings are saved privately. They do not change the current public storefront.','muted');
+  }else{
+   put('p','Latest 200 changes made through this admin panel.','muted');const list=put('div','','list');if(!data.activity.length)put('p','No changes yet.','empty',list);for(const x of data.activity)entry(list,x.action.replaceAll('_',' '),x.detail+' · '+date(x.created_at));
+  }
+  button('Refresh',()=>verify(),view);
+ }
+ async function verify(){
+  if(busy)return;const ticket=++revision;busy=true;$('app').hidden=true;$('back').hidden=true;$('logout').hidden=true;$('identity').textContent='';say('Checking access…');
+  try{
+   if(!window.ETH||!await ETH.session())throw new Error('Sign in first.');
+   me=await ETH.user();if(!me||await ETH.role()!=='owner')throw new Error('Access denied. Owner account required.');
+   const snapshot=await ETH.admin('snapshot');
+   if(ticket!==revision)return;data=snapshot;busy=false;$('identity').textContent=(me.user_metadata?.ign||'Owner')+' · OWNER';$('logout').hidden=false;$('app').hidden=false;say();render();
+  }catch(e){if(ticket===revision){say(e.message||'Could not verify access.','error');$('back').hidden=false}}
+  finally{if(ticket===revision)busy=false}
+ }
+ async function mutate(action,payload){
+  if(busy)return;busy=true;const ticket=++revision;
+  view.querySelectorAll('button,input,select').forEach(n=>n.disabled=true);nav.querySelectorAll('button').forEach(n=>n.disabled=true);$('logout').disabled=true;say('Saving…');
+  let saved=false;
+  try{await ETH.admin(action,payload);saved=true;const next=await ETH.admin('snapshot');if(ticket!==revision)return;data=next;editing=null;say('Saved.','ok')}
+  catch(e){if(ticket===revision)say(saved?'Saved, but refresh failed. Tap Refresh.':(e.message||'Unable to save.'),'error')}
+  finally{if(ticket===revision){busy=false;$('logout').disabled=false;render()}}
+ }
+ $('logout').onclick=async()=>{if(busy)return;++revision;$('app').hidden=true;$('identity').textContent='';$('logout').hidden=true;try{await ETH.logout();location.replace('Login.html')}catch{say('Unable to sign out.','error');$('back').hidden=false}};
+ window.addEventListener('pageshow',e=>{if(e.persisted)verify()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy)verify()});
  verify();
 });
 </script></body></html>

@@ -55,8 +55,12 @@
     }
     return value;
   }
+  async function admin(action, payload = {}) {
+    if (!(await session())) throw new Error('Sign in first.');
+    return unwrap(client.rpc('ethereal_admin_v4', { action, payload }));
+  }
   async function logout() {
     await unwrap(ready().signOut());
   }
-  window.ETH = Object.freeze({register, signIn, user, session, role, connectDiscord, logout});
+  window.ETH = Object.freeze({register, signIn, user, session, role, connectDiscord, admin, logout});
 })();
