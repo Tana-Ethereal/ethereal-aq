@@ -1,13 +1,13 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ethereal AQ — Admin V6</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ethereal AQ — Admin V7</title>
 <style>
-:root{color-scheme:dark;--gold:#e9c586;--line:#594333;--muted:#bcafa0;--panel:#211b1b}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#45372c,#171219 55%,#0f0e13);color:#eee0ce;font:14px system-ui,sans-serif;min-height:100dvh}a{color:var(--gold)}button,input,select,textarea{font:inherit;min-height:42px;border:1px solid #745c45;border-radius:5px;color:#eee0ce;background:#221b19;padding:9px}button{cursor:pointer;font-weight:600}button:disabled{opacity:.5;cursor:wait}button:hover:not(:disabled){border-color:var(--gold)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}header{background:#201919;border-bottom:2px solid #947044;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font:700 22px Georgia,serif;margin:0;color:var(--gold)}.brand small{color:var(--muted)}.owner{color:#d9b5ff;font-weight:700}.toplinks{display:flex;align-items:center;gap:12px}main{max-width:1050px;margin:0 auto;padding:20px 16px}nav{display:flex;gap:6px;overflow:auto;padding-bottom:10px}nav button{white-space:nowrap;background:#2d2420}nav button[aria-current=true]{background:#e3c58a;color:#372519;border-color:#e3c58a}section{border:1px solid var(--line);border-top:3px solid #b59358;background:var(--panel);border-radius:6px;padding:18px;margin-top:8px}h2{font:700 22px Georgia,serif;color:var(--gold);margin:0 0 16px}h3{font-size:15px;margin:18px 0 10px}.muted,small{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.stat{border:1px solid var(--line);padding:13px;border-radius:5px}.stat strong{display:block;font-size:24px;color:var(--gold);margin-top:4px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:grid;gap:6px;min-width:0}.field input,.field select,.field textarea{width:100%;min-width:0;font-size:16px}form{border:1px solid var(--line);padding:14px;border-radius:5px;margin-bottom:16px}.primary{background:#7e3035;border-color:#aa794a;color:#fff4df}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.list{display:grid;gap:8px}.entry{border:1px solid var(--line);border-radius:5px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.entry strong,.entry small{display:block;overflow-wrap:anywhere}.entry small{margin-top:4px}.entry label{display:flex;align-items:center;gap:6px}.entry select{max-width:100%}.entry .buttons{margin:0}.search{width:100%;margin:0 0 12px;font-size:16px}.notice{padding:12px;border:1px solid var(--line);border-radius:5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.notice.error{border-color:#c86d72;color:#ffb5b5}.notice.ok{color:#9ad6aa}.empty{color:var(--muted);padding:12px 0}[hidden]{display:none!important}@media(max-width:600px){main{padding:12px}section{padding:13px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.entry{align-items:flex-start}header{padding:12px}.toplinks{font-size:13px}h1{font-size:20px}}
-.wide{grid-column:1/-1}.field textarea{font:inherit;font-size:16px;background:#221b19;border:1px solid #745c45;border-radius:5px;color:#eee0ce;padding:9px;resize:vertical}.thumb{width:100px;height:100px;object-fit:contain;background:#161215;border:1px solid var(--line);border-radius:5px}.preview{display:flex;align-items:center;gap:10px;flex-wrap:wrap}</style><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="auth.js?v=6"></script></head>
-<body><header><div class="brand"><h1>☾ ETHEREAL AQ</h1><small>Owner Panel · V6</small></div><div class="toplinks"><span id="identity" class="owner"></span><a href="Login.html">My Account</a><button id="logout" hidden>Log out</button></div></header>
+:root{color-scheme:dark;--gold:#e9c586;--line:#594333;--muted:#bcafa0;--panel:#211b1b}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#45372c,#171219 55%,#0f0e13);color:#eee0ce;font:14px system-ui,sans-serif;min-height:100dvh}a{color:var(--gold)}button,input,select,textarea{font:inherit;min-height:42px;border:1px solid #745c45;border-radius:5px;color:#eee0ce;background:#221b19;padding:9px}button{cursor:pointer;font-weight:600}button:disabled{opacity:.5;cursor:wait}button:hover:not(:disabled){border-color:var(--gold)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}header{background:#201919;border-bottom:2px solid #947044;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font:700 22px Georgia,serif;margin:0;color:var(--gold)}.brand small{color:var(--muted)}.owner{color:#d9b5ff;font-weight:700}.toplinks{display:flex;align-items:center;gap:12px}main{max-width:1050px;margin:0 auto;padding:20px 16px}nav{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}nav button{white-space:nowrap;background:#2d2420}nav button[aria-current=true]{background:#e3c58a;color:#372519;border-color:#e3c58a}section{border:1px solid var(--line);border-top:3px solid #b59358;background:var(--panel);border-radius:6px;padding:18px;margin-top:8px}h2{font:700 22px Georgia,serif;color:var(--gold);margin:0 0 16px}h3{font-size:15px;margin:18px 0 10px}.muted,small{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.stat{border:1px solid var(--line);padding:13px;border-radius:5px}.stat strong{display:block;font-size:24px;color:var(--gold);margin-top:4px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:grid;gap:6px;min-width:0}.field input,.field select,.field textarea{width:100%;min-width:0;font-size:16px}form{border:1px solid var(--line);padding:14px;border-radius:5px;margin-bottom:16px}.primary{background:#7e3035;border-color:#aa794a;color:#fff4df}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.list{display:grid;gap:8px}.entry{border:1px solid var(--line);border-radius:5px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.entry strong,.entry small{display:block;overflow-wrap:anywhere}.entry small{margin-top:4px}.entry label{display:flex;align-items:center;gap:6px}.entry select{max-width:100%}.entry .buttons{margin:0}.search{width:100%;margin:0 0 12px;font-size:16px}.notice{padding:12px;border:1px solid var(--line);border-radius:5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.notice.error{border-color:#c86d72;color:#ffb5b5}.notice.ok{color:#9ad6aa}.empty{color:var(--muted);padding:12px 0}[hidden]{display:none!important}@media(max-width:600px){main{padding:12px}section{padding:13px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.entry{align-items:flex-start}header{padding:12px}.toplinks{font-size:13px}h1{font-size:20px}}
+.wide{grid-column:1/-1}.field textarea{font:inherit;font-size:16px;background:#221b19;border:1px solid #745c45;border-radius:5px;color:#eee0ce;padding:9px;resize:vertical}.thumb{width:100px;height:100px;object-fit:contain;background:#161215;border:1px solid var(--line);border-radius:5px}.preview{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ticket-text{white-space:pre-wrap;overflow-wrap:anywhere}.entry>.wide{width:100%}.status{padding:4px 8px;border:1px solid var(--line);border-radius:5px;display:inline-block;font-weight:600}.status.approved{color:#a5dbb7;border-color:#669579}.status.pending,.status.submitted{color:#e9c586}.status.rejected,.status.disputed,.status.refunded{color:#ffb5b5}.test-note{margin:0 0 12px;padding:10px;border:1px solid #846f4f;border-radius:5px;color:#e9c586}.payment-id{overflow-wrap:anywhere;font-family:monospace}.entry>div:first-child{min-width:0;max-width:100%}</style><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="auth.js?v=7-owner"></script></head>
+<body><header><div class="brand"><h1>☾ ETHEREAL AQ</h1><small>Owner Panel · V7</small></div><div class="toplinks"><span id="identity" class="owner"></span><a href="Login.html">My Account</a><button id="logout" hidden>Log out</button></div></header>
 <main><p id="notice" class="notice" role="status" aria-live="polite">Checking access…</p><a id="back" href="Login.html" hidden>Back to Account</a><div id="app" hidden><nav id="nav" aria-label="Administration"></nav><section id="view"></section><p class="muted"><a href="Store.html">Back to Store</a></p></div></main>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
  const $=id=>document.getElementById(id), view=$('view'), nav=$('nav');
- const tabs=['Dashboard','Users','Roles','Items','Orders','Store','Activity Logs'];
+ const tabs=['Dashboard','Users','Roles','Items','Orders','Payments','Support','Store','Activity Logs'];
  let data, tab='Dashboard', busy=false, revision=0, me, editing=null;
  function el(tag, text='', cls=''){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
  function put(tag,text,cls,parent=view){const n=el(tag,text,cls);parent.append(n);return n}
@@ -22,6 +22,27 @@ document.addEventListener('DOMContentLoaded',()=>{
  function formBox(title){put('h3',title);const f=put('form','');const g=put('div','','grid',f);return [f,g]}
  function formSubmit(f,caption,fn){const row=put('div','','buttons',f);const b=put('button',caption,'primary',row);b.type='submit';b.disabled=busy;f.onsubmit=e=>{e.preventDefault();fn(Object.fromEntries(new FormData(f)))};return row}
  function entry(list,title,sub){const row=put('div','','entry',list);const left=put('div','','',row);put('strong',title,'',left);put('small',sub,'',left);return row}
+ // Use the existing V6/V7 login session and the restricted public RPCs.
+ // No service role key, provider credentials, or direct private table access.
+ async function rpc(name,action,payload={}){
+  const session=await ETH.session();
+  if(!session||session.user.id!==me.id)throw new Error('Sign in again.');
+  const response=await fetch('https://zoqmttmlyabtqeaenaeo.supabase.co/rest/v1/rpc/'+name,{
+   method:'POST',headers:{'apikey':'sb_publishable_ShOLbEOEiMCM6oWu7HvRzg_yK5bC77e','Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},
+   body:JSON.stringify({p_action:action,p_payload:payload}),cache:'no-store'
+  });
+  if(!response.ok)throw new Error('Request unavailable (HTTP '+response.status+').');
+  return response.json();
+ }
+ const payment=(action,payload)=>rpc('ethereal_payments_v7',action,payload);
+ const support=(action,payload)=>rpc('ethereal_v7',action,payload);
+ async function loadSnapshot(){
+  const snapshot=await ETH.admin('snapshot');
+  snapshot.payments=await payment('owner_payments');
+  if(!Array.isArray(snapshot.payments)||snapshot.payments.some(p=>p.mode!=='test'))throw new Error('Unexpected payment environment.');
+  try{const help=await support('owner_data');snapshot.tickets=Array.isArray(help?.tickets)?help.tickets:null}catch{snapshot.tickets=null}
+  return snapshot;
+ }
  function date(v){return v?new Date(v).toLocaleString():'—'}
  function money(x){return new Intl.NumberFormat('en',{style:'currency',currency:x.currency}).format(Number(x.price??x.amount))}
  function listWithSearch(records, match, draw, placeholder){
@@ -32,9 +53,15 @@ document.addEventListener('DOMContentLoaded',()=>{
  function fillNav(){nav.replaceChildren();for(const t of tabs){const b=button(t,()=>{tab=t;editing=null;render()},nav);b.setAttribute('aria-current',String(tab===t))}}
  function render(){if(!data)return;fillNav();view.replaceChildren();put('h2',tab);
   if(tab==='Dashboard'){
-   const stats=put('div','','stats');for(const [k,label] of [['users','Users'],['items','Items'],['orders','Orders'],['pending','Pending']]){const c=put('div','','stat',stats);put('small',label,'',c);put('strong',String(data.counts[k]),'',c)}
+   const stats=put('div','','stats');for(const [k,label] of [['users','Users'],['items','Items'],['orders','Orders'],['pending','Pending orders']]){const c=put('div','','stat',stats);put('small',label,'',c);put('strong',String(data.counts[k]),'',c)}
    put('h3','Store status');put('p',data.settings.store_name+' — '+data.settings.store_status);
-   put('p','The catalog follows the store status. Payments are manual only.','muted');
+   put('p','TEST MODE — no real payments or item delivery.','test-note');
+   put('h3','Recent test payments');
+   const paymentStats=put('div','','stats');
+   for(const [label,value] of [['Approved',data.payments.filter(p=>p.status==='approved').length],['Pending review',data.payments.filter(p=>['pending','submitted'].includes(p.status)).length]]){
+    const c=put('div','','stat',paymentStats);put('small',label,'',c);put('strong',String(value),'',c)
+   }
+   button('View payments',()=>{tab='Payments';render()},view,'primary');
   }else if(tab==='Users'||tab==='Roles'){
    const roles=tab==='Roles';put('p','Showing up to 200 most recently created accounts.','muted');
    listWithSearch(data.users,x=>[x.name,x.email,x.role,x.id].join(' '),(list,x)=>{
@@ -52,11 +79,39 @@ document.addEventListener('DOMContentLoaded',()=>{
    put('h3','Items');put('p','Latest 200 items. Archive items instead of deleting them.','muted');
    listWithSearch(data.items,x=>x.name+' '+x.category,(list,x)=>{const row=entry(list,x.name,x.category+' · '+money(x)+' · '+(x.active?'Active':'Archived'));button('Edit',()=>{editing=x;render();view.scrollIntoView({block:'start'})},row)},'Search items');
   }else if(tab==='Orders'){
-   const active=data.items.filter(x=>x.active);put('p','Player requests and manual orders. No automatic payment.','muted');
+   const active=data.items.filter(x=>x.active);put('p','Order fulfillment is separate from payment status. Test checkout orders are read-only here.','muted');
    if(active.length){const [f,g]=formBox('New manual order');field(g,'customer','Customer / player name');field(g,'item_id','Item',active[0].id,active.map(x=>[x.id,x.name+' — '+money(x)]));formSubmit(f,'Create order',p=>mutate('new_order',p))}else put('p','Create an active item before registering an order.','muted');
-   put('h3','Orders');listWithSearch(data.orders,x=>x.customer+' '+x.item_name+' '+x.status,(list,x)=>{const row=entry(list,x.customer+' — '+x.item_name,money(x)+' · '+date(x.created_at));const box=put('div','','buttons',row);const s=el('select');s.setAttribute('aria-label','Order status');['pending','in_progress','completed','cancelled'].forEach(v=>{const o=el('option',v.replace('_',' '));o.value=v;s.append(o)});s.value=x.status;box.append(s);button('Save status',()=>mutate('order_status',{id:x.id,status:s.value}),box)},'Search orders');
+   put('h3','Orders');listWithSearch(data.orders,x=>x.customer+' '+x.item_name+' '+x.status,(list,x)=>{const row=entry(list,x.customer+' — '+x.item_name,money(x)+' · '+date(x.created_at)+((x.payment_batch_v7_id||x.test_payment_id)?' · TEST checkout':' · Manual / legacy'));if(x.payment_batch_v7_id||x.test_payment_id){put('small','Test order — no delivery. See Payments.','muted',row);return}const box=put('div','','buttons',row);const s=el('select');s.setAttribute('aria-label','Order status');['pending','in_progress','completed','cancelled'].forEach(v=>{const o=el('option',v.replace('_',' '));o.value=v;s.append(o)});s.value=x.status;box.append(s);button('Save status',()=>mutate('order_status',{id:x.id,status:s.value}),box)},'Search orders');
+  }else if(tab==='Payments'){
+   put('p','TEST MODE — no real charges or item delivery. Mercado Pago status is updated by the verified server webhook. PIX manual is a simulation only.','test-note');
+   put('p','Latest 200 payment batches. Payment approval does not complete an order.','muted');
+   listWithSearch(data.payments,x=>[x.id,x.method,x.status,...(x.orders||[]).map(o=>o.item_name)].join(' '),(list,x)=>{
+    const method=x.method==='mercado_pago'?'Mercado Pago · Automatic':'PIX · Manual test';
+    const row=entry(list,method,money(x)+' · '+date(x.created_at));
+    put('span',x.status.toUpperCase(),'status '+x.status,row);
+    const details=put('div','','wide',row);
+    put('small','Batch ID: '+x.id,'payment-id',details);
+    for(const o of x.orders||[])put('p',o.item_name+' — '+money(o)+' · Order: '+o.status,'',details);
+    if(x.method==='pix_manual'&&x.status==='submitted'){
+     const b=put('div','','buttons',details);
+     button('Approve test PIX',()=>{if(confirm('Approve simulated PIX only? No real money or delivery.'))mutate('review_pix_test',{id:x.id,status:'approved'})},b,'primary');
+     button('Reject test PIX',()=>{if(confirm('Reject simulated PIX?'))mutate('review_pix_test',{id:x.id,status:'rejected'})},b);
+    }
+   },'Search payments');
+  }else if(tab==='Support'){
+   put('p','Player support tickets. Do not request passwords or payment information.','muted');
+   const list=put('div','','list');if(data.tickets===null)put('p','Support database unavailable. Other panel functions remain accessible.','muted',list);else if(!data.tickets.length)put('p','No tickets yet.','empty',list);
+   for(const x of data.tickets||[]){
+    const row=entry(list,x.player+' — '+x.subject,x.status+' · '+date(x.created_at));
+    const box=put('div','','wide',row);put('p',x.message,'ticket-text',box);
+    if(x.status==='closed'){put('p','Reply: '+x.reply,'ticket-text',box);continue}
+    const f=put('form','','',box);const w=put('label','','field',f);w.append(el('span','Owner reply'));
+    const input=el('textarea');input.name='reply';input.required=true;input.maxLength=2000;input.rows=4;input.value=x.reply||'';w.append(input);
+    field(f,'status','Status','answered',['answered','closed']);
+    formSubmit(f,'Save reply',p=>mutate('reply_ticket',{id:x.id,...p}));
+   }
   }else if(tab==='Store'){
-   const [f,g]=formBox('Store settings');field(g,'store_name','Store name',data.settings.store_name);field(g,'store_status','Status',data.settings.store_status,['open','closed','maintenance']);formSubmit(f,'Save settings',p=>mutate('save_settings',p));put('p','These settings control Store.html. Archive test items before opening. Payments are not automatic.','muted');
+   const [f,g]=formBox('Store settings');field(g,'store_name','Store name',data.settings.store_name);field(g,'store_status','Status during testing','closed',['closed','maintenance']);formSubmit(f,'Save settings',p=>mutate('save_settings',p));put('p','The public store must stay closed or in maintenance until production is ready.','test-note');
   }else{
    put('p','Latest 200 changes made through this admin panel.','muted');const list=put('div','','list');if(!data.activity.length)put('p','No changes yet.','empty',list);for(const x of data.activity)entry(list,x.action.replaceAll('_',' '),x.detail+' · '+date(x.created_at));
   }
@@ -67,16 +122,16 @@ document.addEventListener('DOMContentLoaded',()=>{
   try{
    if(!window.ETH||!await ETH.session())throw new Error('Sign in first.');
    me=await ETH.user();if(!me||await ETH.role()!=='owner')throw new Error('Access denied. Owner account required.');
-   const snapshot=await ETH.admin('snapshot');
+   const snapshot=await loadSnapshot();
    if(ticket!==revision)return;data=snapshot;busy=false;$('identity').textContent=(me.user_metadata?.ign||'Owner')+' · OWNER';$('logout').hidden=false;$('app').hidden=false;say();render();
   }catch(e){if(ticket===revision){say(e.message||'Could not verify access.','error');$('back').hidden=false}}
   finally{if(ticket===revision)busy=false}
  }
  async function mutate(action,payload){
-  if(busy)return;busy=true;const ticket=++revision;
+  if(busy)return;if(action==='save_settings'&&!['closed','maintenance'].includes(payload.store_status)){say('Production is not enabled.','error');return}if(action==='order_status'&&(!data.orders.some(o=>o.id===payload.id&&!o.payment_batch_v7_id&&!o.test_payment_id))){say('Test checkout orders cannot be edited.','error');return}busy=true;const ticket=++revision;
   view.querySelectorAll('button,input,select,textarea').forEach(n=>n.disabled=true);nav.querySelectorAll('button').forEach(n=>n.disabled=true);$('logout').disabled=true;say('Saving…');
   let saved=false;
-  try{await ETH.admin(action,payload);saved=true;const next=await ETH.admin('snapshot');if(ticket!==revision)return;data=next;editing=null;say('Saved.','ok')}
+  try{if(action==='review_pix_test')await payment(action,payload);else if(action==='reply_ticket')await support(action,payload);else await ETH.admin(action,payload);saved=true;const next=await loadSnapshot();if(ticket!==revision)return;data=next;editing=null;say('Saved.','ok')}
   catch(e){if(ticket===revision)say(saved?'Saved, but refresh failed. Tap Refresh.':(e.message||'Unable to save.'),'error')}
   finally{if(ticket===revision){busy=false;$('logout').disabled=false;render()}}
  }
