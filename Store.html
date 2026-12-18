@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ethereal AQ — Store</title>
+<style>
+:root{color-scheme:dark;--gold:#e9c586;--muted:#bfb09f;--line:#65503c;--panel:#211b1b}*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#45372c,#171219 56%,#0f0e13);color:#eee0ce;font:15px system-ui,sans-serif}a{color:var(--gold)}header{background:#201919;border-bottom:2px solid #947044;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1,h2,h3{font-family:Georgia,serif;color:var(--gold)}h1{font-size:23px;margin:0}h2{font-size:24px;margin:0 0 12px}h3{font-size:20px;margin:0}main{max-width:960px;margin:auto;padding:20px 16px}nav{display:flex;gap:16px;flex-wrap:wrap;align-items:center}section{background:var(--panel);border:1px solid var(--line);border-top:3px solid #b59358;border-radius:7px;padding:20px;margin:0 0 16px}.muted,small{color:var(--muted)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}input,select,button{min-height:44px;font:inherit;border:1px solid #80664a;border-radius:5px;padding:9px;background:#29211c;color:#eee0ce}input,select{font-size:16px;min-width:0}input{flex:1 1 180px}button{cursor:pointer;font-weight:600}button.primary{background:#7e3035;border-color:#ab794b;color:#fff4df}button:disabled{opacity:.55;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.item,.order{padding:16px;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere}.item{display:flex;flex-direction:column;gap:9px}.price{font-weight:700;color:var(--gold);font-size:20px}.notice{padding:12px;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere}.notice.error{color:#ffb5b5;border-color:#a55a60}.notice.ok{color:#a5dbb7}.orders{display:grid;gap:10px}.order p{margin:5px 0}.order strong{color:var(--gold)}[hidden]{display:none!important}footer{padding:0 16px 20px;text-align:center;color:var(--muted)}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="auth.js?v=5"></script>
+</head><body>
+<header><div><h1>☾ ETHEREAL AQ</h1><small>Personal Items &amp; Store</small></div><nav><a href="index.html">Home</a><a id="account" href="Login.html">Sign in</a><a id="historyLink" href="#history" hidden>My Orders</a></nav></header>
+<main>
+<p id="notice" class="notice" role="status" aria-live="polite">Loading store…</p>
+<section><h2 id="storeName">Store</h2><p id="state" class="muted">Checking availability…</p><div id="catalog" hidden><div class="toolbar"><input id="search" type="search" placeholder="Search items" aria-label="Search items"><select id="category" aria-label="Category"><option value="">All categories</option></select></div><div id="items" class="items"></div></div><p id="terms" class="muted" hidden>Orders are requests for manual review. No payment is collected on this site.</p><button id="refresh" type="button">Refresh catalog</button></section>
+<section id="history" hidden><h2>My Orders</h2><p class="muted">Your latest 200 account orders, including their current status.</p><div id="orders" class="orders"></div><button id="refreshOrders" type="button">Refresh orders</button></section>
+</main><footer>Ethereal AQ · By: Tana</footer>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const $=id=>document.getElementById(id);
+ let session=null, items=[], busy=false;
+ const pending=new Map();
+ function el(tag,text='',cls=''){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+ function say(message='',kind=''){const n=$('notice');n.textContent=message;n.className='notice '+kind;n.hidden=!message}
+ function money(v,c){return new Intl.NumberFormat('en',{style:'currency',currency:c}).format(Number(v))}
+ function lock(value){busy=value;document.querySelectorAll('button').forEach(b=>b.disabled=value)}
+ function render(){
+  const q=$('search').value.trim().toLowerCase(), category=$('category').value;
+  const list=$('items');list.replaceChildren();
+  const filtered=items.filter(i=>(!category||i.category===category)&&(i.name+' '+i.category).toLowerCase().includes(q));
+  if(!filtered.length){list.append(el('p','No items found.','muted'));return}
+  for(const item of filtered){
+   const card=el('article','','item');card.append(el('small',item.category),el('h3',item.name),el('div',money(item.price,item.currency),'price'));
+   const b=el('button',session?'Request item':'Sign in to order','primary');b.type='button';b.disabled=busy;
+   b.onclick=()=>session?request(item):location.assign('Login.html');card.append(b);list.append(card);
+  }
+ }
+ async function loadCatalog(){
+  const data=await ETH.catalog();if(!data)throw new Error('Store unavailable.');
+  $('storeName').textContent=data.store_name;const open=data.store_status==='open';
+  $('state').textContent=open?'Open — requests are available.':data.store_status==='maintenance'?'Store under maintenance.':'Store is currently closed.';
+  $('catalog').hidden=$('terms').hidden=!open;items=open&&Array.isArray(data.items)?data.items:[];
+  const categories=[...new Set(items.map(i=>i.category))].sort();const old=$('category').value;
+  $('category').replaceChildren(new Option('All categories',''));
+  for(const c of categories)$('category').append(new Option(c,c));
+  if(categories.includes(old))$('category').value=old;render()
+ }
+ async function loadOrders(){
+  if(!session)return;
+  const orders=await ETH.myOrders(), list=$('orders');list.replaceChildren();
+  if(!orders.length){list.append(el('p','No orders yet.','muted'));return}
+  const statuses={pending:'Pending review',in_progress:'In progress',completed:'Completed',cancelled:'Cancelled'};
+  for(const o of orders){
+   const row=el('article','','order');row.append(el('strong',o.item_name),el('p',money(o.amount,o.currency)+' · '+(statuses[o.status]||o.status)),el('small',new Date(o.created_at).toLocaleString()),el('p','Order ID: '+o.id,'muted'));list.append(row)
+  }
+ }
+ async function request(item){
+  if(busy||!session)return;
+  const key='ethereal-v5:'+session.user.id+':'+item.id+':'+item.price+':'+item.currency;
+  let id=pending.get(key);
+  try{ id=id||sessionStorage.getItem(key) }catch{}
+  if(!confirm('Request '+item.name+' for '+money(item.price,item.currency)+'? No payment will be collected now.'))return;
+  lock(true);say('Sending order…');
+  try{
+   id=id||crypto.randomUUID();pending.set(key,id);
+   try{sessionStorage.setItem(key,id)}catch{}
+   const result=await ETH.createOrder(item,id);
+   pending.delete(key);try{sessionStorage.removeItem(key)}catch{}
+   say('Order received — '+result.id+'. No payment was collected.','ok');
+   try{await loadOrders()}catch{say('Order received — '+result.id+'. Refresh My Orders to view it.','ok')}
+  }catch(e){say(e.message||'Unable to submit. Try again.','error')}
+  finally{lock(false)}
+ }
+ async function refresh(fn){
+  if(busy)return;lock(true);
+  try{await fn();say()}catch(e){say(e.message||'Could not load. Try again.','error')}
+  finally{lock(false)}
+ }
+ $('search').oninput=render;$('category').onchange=render;
+ $('refresh').onclick=()=>refresh(loadCatalog);$('refreshOrders').onclick=()=>refresh(loadOrders);
+ (async()=>{
+  lock(true);
+  try{
+   if(!window.ETH)throw new Error('Store service unavailable. Reload this page.');
+   session=await ETH.session();
+   $('account').textContent=session?'My Account':'Sign in';
+   $('history').hidden=$('historyLink').hidden=!session;
+   await loadCatalog();if(session)await loadOrders();say();
+  }catch(e){say(e.message||'Unable to load store.','error')}
+  finally{lock(false)}
+ })();
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+});
+</script></body></html>

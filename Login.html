@@ -12,7 +12,7 @@ main{width:100%;max-width:380px;border:1px solid #a88248;border-top:4px solid #c
 #discordConnect{background:#5865f2;color:white;border-color:#7d87f7}#discordState{font-size:13px;line-height:1.4;color:#d6c5ae}.role{display:inline-block;padding:4px 12px;border:1px solid #795f48;border-radius:4px;font-weight:700;color:#efcc89}.role[data-role="owner"]{color:#d9b5ff;border-color:#a47ac9}.admin-link{display:block;padding:12px;border:1px solid #a88248;border-radius:5px;background:#392b24;text-decoration:none;font-weight:600}.connected{color:#8fdaa8!important;font-weight:600}
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="auth.js?v=3"></script>
+<script defer src="auth.js?v=5"></script>
 </head>
 <body>
 <main>
@@ -27,9 +27,9 @@ main{width:100%;max-width:380px;border:1px solid #a88248;border-top:4px solid #c
 <button type="submit" id="submit" class="submit" disabled>Sign in</button>
 </form>
 </section>
-<section id="session" hidden><p id="welcome"></p><p id="roleState" role="status"></p><p id="adminAccess" hidden><a class="admin-link" href="Admin.html">Admin Panel</a></p><p id="discordState" role="status"></p><button type="button" id="discordConnect" hidden>Connect Discord</button><p class="hint" id="discordHint">You can skip this step and visit the store.</p><p><a href="index.html">Continue to Store</a></p><button type="button" id="logout">Log out</button></section>
+<section id="session" hidden><p id="welcome"></p><p id="roleState" role="status"></p><p id="adminAccess" hidden><a class="admin-link" href="Admin.html">Admin Panel</a></p><p id="discordState" role="status"></p><button type="button" id="discordConnect" hidden>Connect Discord</button><p class="hint" id="discordHint">You can skip this step and visit the store.</p><p><a href="Store.html">Continue to Store</a></p><p><a href="Store.html#history">My Orders</a></p><button type="button" id="logout">Log out</button></section>
 <p id="msg" class="msg" role="status" aria-live="polite"></p>
-<footer><a href="index.html">Back to Store</a></footer>
+<footer><a href="index.html">Back to Home</a></footer>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
