@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ethereal AQ — PIX Manual de teste</title>
+<style>
+:root{color-scheme:dark;--gold:#e9c586;--muted:#c5b6a5;--line:#65503c}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#382c26,#151218 65%);min-height:100dvh;color:#f3e7d6;font:16px system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:24px 16px}h1,h2{font-family:Georgia,serif;color:var(--gold);margin:0 0 12px}h1{font-size:28px}h2{font-size:20px}
+section{padding:20px;border:1px solid var(--line);border-radius:8px;background:#211b1b;margin:16px 0}button,a.action{display:block;width:100%;padding:13px 15px;min-height:48px;border-radius:6px;border:1px solid #ae8454;background:#71343a;color:#fff3df;font:600 16px system-ui;text-align:center;text-decoration:none;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.45;cursor:default}a{color:var(--gold)}.muted{color:var(--muted)}.state{padding:12px;background:#161319;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere;white-space:pre-wrap}.good{color:#a5dbb7}.bad{color:#ffb5b5}.price{font-size:24px;font-weight:bold;color:var(--gold)}[hidden]{display:none!important}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="auth.js?v=7-owner"></script>
+</head><body><main>
+<h1>Ethereal AQ V7</h1><p class="muted">PIX Manual · Ambiente de teste · Somente Owner</p>
+<section><h2>1. Verificar ambiente</h2>
+<p>Use sua conta Owner. A loja pública deve permanecer fechada.</p>
+<a href="Login.html">Entrar na conta da loja</a>
+<button id="health" type="button">Verificar conexão</button>
+<p id="healthState" class="state" role="status" aria-live="polite">Aguardando verificação.</p></section>
+<section><h2>2. Criar pedido de teste</h2>
+<p id="product">Ethereal Test Sword — R$ 10,00</p>
+<p class="muted">Não há QR Code, chave PIX, transferência, cobrança ou entrega de item real.</p>
+<button id="create" type="button" disabled>Criar pedido PIX de teste</button>
+<p id="paymentState" class="state" role="status" aria-live="polite">Aguardando verificação.</p></section>
+<section><h2>3. Simular envio do pagamento</h2>
+<p>Registre apenas a intenção simulada de pagamento. A aprovação será feita separadamente no painel Owner.</p>
+<button id="submit" type="button" disabled>Simular envio do PIX</button>
+<p id="submitState" class="state" role="status" aria-live="polite">Aguardando pedido de teste.</p>
+<a class="action" id="admin" href="Admin.html" hidden>Abrir painel Owner</a></section>
+<a href="Admin.html">Voltar ao painel</a></main>
+<script>
+'use strict';
+document.addEventListener('DOMContentLoaded',()=>{
+ const API='https://zoqmttmlyabtqeaenaeo.supabase.co/rest/v1/rpc/ethereal_payments_v7';
+ const KEY='sb_publishable_ShOLbEOEiMCM6oWu7HvRzg_yK5bC77e';
+ const requestId='5eb1a546-3649-45dc-94a3-fb602c855752'; // One idempotent test request per owner for this page.
+ const $=id=>document.getElementById(id);
+ const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+ let userId=null,item=null,batch=null,busy=false;
+ function tell(id,message,good=false){const e=$(id);e.textContent=message;e.className='state '+(good?'good':'bad');}
+ function update(){ $('health').disabled=busy;$('create').disabled=busy||!userId||!item;$('submit').disabled=busy||!batch||batch.status!=='pending'; }
+ async function check(){
+  if(location.origin!=='https://tana-ethereal.github.io')throw new Error('Abra esta página publicada no GitHub Pages da Ethereal AQ.');
+  if(!window.ETH)throw new Error('Serviço de login indisponível. Recarregue.');
+  const s=await ETH.session(),u=await ETH.user();
+  if(!s||!u||u.id!==s.user.id||!u.email_confirmed_at||await ETH.role()!=='owner')throw new Error('Entre com sua conta Owner confirmada.');
+  const d=await ETH.admin('snapshot');
+  if(d?.settings?.store_status!=='closed')throw new Error('A loja pública deve permanecer fechada.');
+  const matches=(d.items||[]).filter(i=>i.active===true&&i.name==='Ethereal Test Sword'&&i.currency==='BRL'&&Number(i.price)===10&&uuid(i.id));
+  if(matches.length!==1)throw new Error('Produto de teste indisponível ou preço alterado.');
+  return {s,item:{item_id:matches[0].id,price:10}};
+ }
+ async function authorized(){
+  const a=await check();
+  if(a.s.user.id!==userId||a.item.item_id!==item.item_id)throw new Error('Conta ou produto alterado. Verifique novamente.');
+  return a.s;
+ }
+ async function call(s,action,payload={}){
+  const r=await fetch(API,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_action:action,p_payload:payload}),cache:'no-store'});
+  if(!r.ok)throw new Error('Falha na operação (HTTP '+r.status+'). Verifique a conexão e tente recuperar o pedido.');
+  return r.json();
+ }
+ function verifyBatch(b){
+  if(!b||!uuid(b.id)||b.mode!=='test'||b.method!=='pix_manual'||b.currency!=='BRL'||Number(b.amount)!==10||!['pending','submitted','approved','rejected'].includes(b.status)||!Array.isArray(b.orders)||b.orders.length!==1||b.orders[0].item_id!==item.item_id||Number(b.orders[0].amount)!==10)throw new Error('Resposta do pedido incompatível com o teste.');
+  return b;
+ }
+ function show(b){
+  batch=verifyBatch(b);
+  tell('paymentState','Pedido simulado: '+batch.id+'\nValor: R$ 10,00\nStatus: '+batch.status.toUpperCase(),true);
+  const messages={pending:'Pronto para simular o envio.',submitted:'PIX simulado enviado. Aprovação manual pendente.',approved:'PIX de teste aprovado no painel.',rejected:'PIX de teste rejeitado no painel.'};
+  tell('submitState',messages[batch.status],true);
+  $('admin').hidden=batch.status==='pending';
+ }
+ $('health').onclick=async()=>{
+  if(busy)return;busy=true;userId=null;item=null;batch=null;$('admin').hidden=true;update();
+  try{
+   const a=await check();userId=a.s.user.id;item=a.item;
+   const payments=await call(a.s,'my_payments');
+   if(!Array.isArray(payments))throw new Error('Não foi possível verificar os pagamentos.');
+   tell('healthState','Owner autenticada. Loja fechada. Produto de teste verificado.',true);
+   tell('paymentState','Pronto para criar ou recuperar o pedido PIX de teste.',true);
+   tell('submitState','Aguardando pedido de teste.',true);
+  }catch(e){userId=null;item=null;tell('healthState',e.message||'Erro na verificação.');}
+  finally{busy=false;update();}
+ };
+ $('create').onclick=async()=>{
+  if(busy||!item||!userId)return;
+  if(!confirm('Criar ou recuperar o pedido simulado de R$ 10,00? Nenhum dinheiro será movimentado.'))return;
+  busy=true;update();
+  try{const s=await authorized();show(await call(s,'checkout',{request_id:requestId,method:'pix_manual',items:[item]}));}
+  catch(e){batch=null;$('admin').hidden=true;tell('paymentState',e.message||'Falha no pedido.');}
+  finally{busy=false;update();}
+ };
+ $('submit').onclick=async()=>{
+  if(busy||!batch||batch.status!=='pending')return;
+  if(!confirm('Simular envio para revisão manual? Nenhum pagamento real será realizado.'))return;
+  busy=true;update();const id=batch.id;
+  try{const s=await authorized();const b=verifyBatch(await call(s,'submit_pix_test',{id}));if(b.id!==id||b.status!=='submitted')throw new Error('Estado inesperado. Recupere o pedido.');show(b);}
+  catch(e){batch=null;tell('submitState','Não foi possível confirmar o envio. Use Criar pedido PIX de teste para recuperar o estado sem duplicar o pedido.');}
+  finally{busy=false;update();}
+ };
+ update();
+});
+</script></body></html>
