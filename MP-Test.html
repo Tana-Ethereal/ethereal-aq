@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ethereal AQ · Teste de checkout</title>
+<style>
+:root{color-scheme:dark;--gold:#e9c586;--muted:#c5b6a5;--line:#65503c}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#382c26,#151218 65%);min-height:100dvh;color:#f3e7d6;font:16px system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:24px 16px}h1,h2{font-family:Georgia,serif;color:var(--gold);margin:0 0 12px}h1{font-size:28px}h2{font-size:20px}
+section{padding:20px;border:1px solid var(--line);border-radius:8px;background:#211b1b;margin:16px 0}button,a.action{display:block;width:100%;padding:13px 15px;min-height:48px;border-radius:6px;border:1px solid #ae8454;background:#71343a;color:#fff3df;font:600 16px system-ui;text-align:center;text-decoration:none;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.45;cursor:default}a{color:var(--gold)}.muted{color:var(--muted)}.state{padding:12px;background:#161319;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere;white-space:pre-wrap}.good{color:#a5dbb7}.bad{color:#ffb5b5}.price{font-size:24px;font-weight:bold;color:var(--gold)}[hidden]{display:none!important}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<main>
+<h1>Ethereal AQ V7</h1>
+<p class="muted">Checkout Pro · Ambiente de teste · Somente Owner</p>
+<section><h2>1. Verificar conexão</h2>
+<p>Entre com sua conta Owner da loja. Nenhuma cobrança é criada na verificação.</p>
+<a href="./Login.html">Entrar na conta da loja</a>
+<button id="health" type="button">Verificar conexão</button>
+<p id="state" role="status" aria-live="polite" class="state">Aguardando verificação.</p></section>
+<section><h2>2. Criar checkout de teste</h2>
+<div id="product">Produto ainda não verificado.</div>
+<p class="muted">Não use dinheiro real. A loja pública deve permanecer fechada.</p>
+<button id="create" type="button" disabled>Criar ordem de teste</button>
+<p id="checkoutState" role="status" aria-live="polite" class="state">Aguardando autorização do teste no banco.</p>
+<a id="link" class="action" hidden target="_blank" rel="noopener noreferrer">Abrir checkout de teste</a>
+</section>
+<a href="./Admin.html">Voltar ao painel</a>
+</main>
+<script>
+'use strict';
+window.addEventListener('DOMContentLoaded',()=>{
+ const URL='https://zoqmttmlyabtqeaenaeo.supabase.co';
+ const KEY='sb_publishable_ShOLbEOEiMCM6oWu7HvRzg_yK5bC77e';
+ const $=id=>document.getElementById(id);
+ const fmt=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ const tell=(id,msg,good=false)=>{const node=$(id);node.textContent=msg;node.className='state '+(good?'good':'bad')};
+ if(!window.supabase){tell('state','Serviço de login indisponível. Recarregue a página.');return;}
+ if(location.origin!=='https://tana-ethereal.github.io'){tell('state','Publique este arquivo no GitHub Pages da Ethereal AQ antes de testar.');$('health').disabled=true;return;}
+ const supa=window.supabase.createClient(URL,KEY,{auth:{storageKey:'ethereal-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ let verified=null,item=null,busy=false;
+ async function session(){
+  const {data,error}=await supa.auth.getSession();
+  if(error||!data.session)throw new Error('Entre na conta Owner primeiro.');
+  const {data:u,error:e}=await supa.auth.getUser();
+  if(e||!u.user||u.user.id!==data.session.user.id||!u.user.email_confirmed_at)throw new Error('Sessão inválida ou e-mail não confirmado.');
+  return data.session;
+ }
+ async function call(s,body){
+  const response=await fetch(URL+'/functions/v1/mp-create-checkout',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+s.access_token},body:JSON.stringify(body),cache:'no-store'});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error('HTTP '+response.status+' — '+(typeof data.error==='string'?data.error:typeof data.message==='string'?data.message:'Falha na função')+(Number.isInteger(data.provider_status)?' (Mercado Pago: '+data.provider_status+')':''));
+  return data;
+ }
+ function lock(v){busy=v;$('health').disabled=v;$('create').disabled=v||!verified||!item;}
+ $('health').onclick=async()=>{
+  if(busy)return;verified=null;item=null;$('link').hidden=true;lock(true);
+  try{
+   const s=await session();
+   const response=await call(s,{action:'health'});
+   if(response.ready!==true||response.mode!=='test')throw new Error('Resposta de teste inesperada.');
+   tell('state','HTTP 200 — Owner autenticada. Checkout em modo teste.',true);
+   const {data,error}=await supa.rpc('ethereal_admin_v4',{action:'snapshot',payload:{}});
+   if(error)throw new Error('Não foi possível consultar o painel Owner.');
+   if(data?.settings?.store_status!=='closed')throw new Error('A loja precisa estar fechada para o teste.');
+   const products=(data.items||[]).filter(i=>i.active===true&&i.currency==='BRL'&&i.name==='Ethereal Test Sword'&&Number(i.price)===10&&/^[a-f0-9-]{36}$/i.test(i.id));
+   if(products.length!==1)throw new Error('Produto de teste não encontrado ou preço alterado.');
+   item=Object.freeze({item_id:products[0].id,price:10});verified=s.user.id;
+   $('product').textContent='Ethereal Test Sword — '+fmt(item.price);
+   tell('checkoutState','Produto verificado. Aguarde a liberação do teste no banco.',true);
+  }catch(e){tell('state',e.message||'Não foi possível verificar.');}
+  finally{lock(false);}
+ };
+ $('create').onclick=async()=>{
+  if(busy||!verified||!item)return;
+  if(!confirm('Criar uma ordem de R$ 10,00 exclusivamente no ambiente de teste?'))return;
+  lock(true);$('link').hidden=true;
+  try{
+   const s=await session();
+   if(s.user.id!==verified)throw new Error('A conta mudou. Verifique novamente.');
+   const key='ethereal-v7-mp-test:'+s.user.id+':'+item.item_id;
+   let requestId=localStorage.getItem(key);
+   if(!requestId){requestId=crypto.randomUUID();localStorage.setItem(key,requestId);}
+   if(!/^[a-f0-9-]{36}$/i.test(requestId))throw new Error('Identificador local inválido. Não gere outra ordem.');
+   const result=await call(s,{action:'create',request_id:requestId,items:[item]});
+   if(result.mode!=='test'||!/^ORDTST[A-Z0-9]{26}$/.test(result.provider_order_id)||result.checkout_url!=='https://www.mercadopago.com.br/checkout/v1/redirect?order_id='+result.provider_order_id||Number(result.amount)!==10||result.payment_status!=='pending')throw new Error('Resposta de teste inválida. Não abra o checkout.');
+   tell('checkoutState','HTTP 200 — Ordem de teste criada.\n'+result.provider_order_id+'\nValor: '+fmt(result.amount)+'\nStatus: pendente.',true);
+   $('link').href=result.checkout_url;$('link').hidden=false;
+  }catch(e){tell('checkoutState',e.message||'Erro ao criar ordem.');}
+  finally{lock(false);}
+ };
+});
+</script>
+</body></html>
