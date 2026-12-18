@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethereal AQ — Owner Panel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#45382e,#1d161c 55%,#111016);color:#e9decb;font:15px system-ui,sans-serif;padding:20px;display:grid;place-items:center}main{max-width:600px;width:100%;background:#201b1b;border:1px solid #a88248;border-top:4px solid #c9a465;border-radius:6px;padding:24px;box-shadow:0 16px 40px #0007}header{text-align:center;border-bottom:1px solid #6f5332;padding-bottom:16px}h1{font:700 28px Georgia,serif;color:#e9c586;margin:6px 0}h2{font-size:17px;margin:18px 0 12px}.mark{font-size:27px;color:#d5ac6c}.muted{color:#c5b29a}dl{margin:0;border:1px solid #624b38;border-radius:5px;overflow:hidden}dl div{padding:12px;display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #624b38}dl div:last-child{border:0}dt{color:#c5b29a}dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:0}.owner{color:#d9b5ff;font-weight:700}a{color:#efcc89}button,.action{font:600 14px system-ui;cursor:pointer;display:block;width:100%;text-align:center;min-height:44px;padding:12px;margin:12px 0 0;border:1px solid #795f48;border-radius:5px;color:#e8d9c5;background:#302722;text-decoration:none}button:disabled{opacity:.6}a:focus-visible,button:focus-visible{outline:2px solid #efcc89;outline-offset:3px}[hidden]{display:none!important}footer{text-align:center;margin-top:20px;padding-top:14px;border-top:1px solid #6f5332}#notice{line-height:1.5;text-align:center}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="auth.js?v=3"></script>
+</head><body><main>
+<header><span class="mark" aria-hidden="true">☾</span><h1>ETHEREAL AQ</h1><div class="muted">Owner Panel</div></header>
+<p id="notice" role="status" aria-live="polite">Checking access…</p>
+<section id="panel" hidden>
+<h2>Account</h2><dl>
+<div><dt>Player</dt><dd id="player"></dd></div>
+<div><dt>Role</dt><dd class="owner">OWNER</dd></div>
+<div><dt>Discord</dt><dd id="discord"></dd></div>
+</dl>
+<p class="muted">Account access verified. Store administration tools are not configured yet.</p>
+<a class="action" href="Login.html">My Account</a>
+<button id="logout" type="button">Log out</button>
+</section>
+<a id="back" class="action" href="Login.html" hidden>Back to Account</a>
+<footer><a href="index.html">Back to Store</a></footer>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const $=id=>document.getElementById(id);
+ let revision=0;
+ async function verify(){
+  const check=++revision;
+  $('panel').hidden=true; $('back').hidden=true;
+  $('notice').textContent='Checking access…';
+  try {
+   if(!window.ETH)throw new Error('Authentication service unavailable.');
+   if(!await ETH.session()){if(check===revision){$('notice').textContent='Sign in first.';$('back').hidden=false;}return;}
+   const u=await ETH.user();
+   if(!u)throw new Error('Session unavailable.');
+   const role=await ETH.role();
+   if(check!==revision)return;
+   if(role!=='owner'){$('notice').textContent='Access denied. Owner account required.';$('back').hidden=false;return;}
+   $('player').textContent=u.user_metadata?.ign || u.email || 'Player';
+   $('discord').textContent=u.identities?.some(i=>i.provider==='discord')?'Connected':'Not connected';
+   $('notice').textContent=''; $('panel').hidden=false;
+  }catch(e){if(check===revision){$('notice').textContent='Unable to verify access. Please sign in again or retry.';$('back').hidden=false;}}
+ }
+ $('logout').onclick=async()=>{
+  ++revision; $('panel').hidden=true; $('back').hidden=true;
+  $('notice').textContent='Signing out…';
+  try{await ETH.logout();location.replace('Login.html');}
+  catch(e){$('notice').textContent='Unable to sign out. Please retry from your account.';$('back').hidden=false;}
+ };
+ window.addEventListener('pageshow',e=>{if(e.persisted)verify();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){++revision;$('panel').hidden=true;}else verify();});
+ verify();
+});
+</script></body></html>

@@ -44,8 +44,19 @@
       options: {redirectTo: LOGIN, scopes: 'identify email'}
     }));
   }
+  async function role() {
+    const current = await user();
+    if (!current) throw new Error('Sign in to check your account role.');
+    const data = await unwrap(client.from('ethereal_roles')
+      .select('role').eq('user_id', current.id).maybeSingle());
+    const value = data?.role ?? 'player';
+    if (!['owner', 'staff', 'support', 'player'].includes(value)) {
+      throw new Error('Unknown account role.');
+    }
+    return value;
+  }
   async function logout() {
     await unwrap(ready().signOut());
   }
-  window.ETH = Object.freeze({register, signIn, user, session, connectDiscord, logout});
+  window.ETH = Object.freeze({register, signIn, user, session, role, connectDiscord, logout});
 })();
