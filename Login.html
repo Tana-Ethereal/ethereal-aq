@@ -1,3 +1,100 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ethereal AQ — Login</title><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at top,#403026,#100e10 65%);color:#eee;font:14px system-ui,sans-serif}main{width:100%;max-width:400px;padding:22px;border:3px double #d5a64d;border-radius:12px;background:linear-gradient(#252326,#101012);box-shadow:0 8px 35px #0009}h1{text-align:center;color:#efc66d;font: bold 25px Georgia,serif;margin:0}small{display:block;text-align:center;letter-spacing:3px;color:#bbb;margin:6px 0 18px}.tabs{display:flex;gap:8px}button{cursor:pointer;font:inherit;font-weight:700;color:#eee;border:1px solid #777;border-radius:5px;background:linear-gradient(#414145,#19191b);padding:10px} .tabs button{flex:1}.tabs button[aria-selected=true]{border-color:#eac05c;color:#ffda84}label{display:block;color:#e9c77e;font-weight:600;margin:14px 0 5px}input{width:100%;padding:10px;background:#0b0b0d;border:1px solid #777;border-radius:5px;color:#fff;font-size:16px}p{font-size:12px;line-height:1.5;color:#ccc}.go{width:100%;background:linear-gradient(#ffe48a,#c18b22);color:#261600;border-color:#ffdf8a;margin-top:10px}a{color:#eac05c}footer{text-align:center;margin-top:16px} [hidden]{display:none!important}#msg{color:#ffca80;min-height:18px}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ffe48a;outline-offset:2px}</style></head><body><main><h1>Ethereal AQ</h1><small>ACCOUNT</small><div class="tabs"><button type="button" id="login" aria-selected="true">Sign in</button><button type="button" id="register" aria-selected="false">Create account</button></div><form id="form"><label for="username">Username</label><input id="username" autocomplete="username" placeholder="Your In-Game Name" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required><div id="confirm" hidden><label for="repeat">Confirm password</label><input id="repeat" type="password" autocomplete="new-password" disabled><p>Use a unique password. Never share it with anyone.</p></div><p id="msg" role="status">Preview only — authentication is not connected. Do not enter your real password.</p><button class="go" id="submit">Sign in</button></form><footer><a href="index.html">Back to Store</a></footer></main><script>
-const $=id=>document.getElementById(id);let reg=false;function mode(v){reg=v;$('login').setAttribute('aria-selected',String(!v));$('register').setAttribute('aria-selected',String(v));$('confirm').hidden=!v;$('repeat').disabled=!v;$('repeat').required=v;$('password').autocomplete=v?'new-password':'current-password';$('submit').textContent=v?'Create account':'Sign in';$('password').value=$('repeat').value='';} $('login').onclick=()=>mode(false);$('register').onclick=()=>mode(true);$('form').onsubmit=e=>{e.preventDefault();$('password').value=$('repeat').value='';$('msg').textContent='Authentication is not configured yet. No information was sent or saved.';};</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethereal AQ — Account</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0,#45382e,#1d161c 55%,#111016);color:#e9decb;font:14px system-ui,sans-serif}
+main{width:100%;max-width:380px;border:1px solid #a88248;border-top:4px solid #c9a465;border-radius:6px;background:#201b1b;box-shadow:0 16px 40px #0007;padding:24px}
+.brand{text-align:center;border-bottom:1px solid #6f5332;padding-bottom:14px;margin-bottom:15px}.brand h1{font:700 28px Georgia,serif;color:#e9c586;margin:6px 0}.brand p{margin:4px 0;color:#c5b29a}.mark{font-size:27px;color:#d5ac6c}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}button{font:600 14px system-ui,sans-serif;cursor:pointer;min-height:44px;border:1px solid #795f48;border-radius:5px;color:#e8d9c5;background:#302722;padding:8px}button[aria-pressed=true]{background:#ead5ab;color:#452d19;border-color:#ead5ab}label{display:block;margin:12px 0 5px;color:#f2d5a5;font-weight:600}input{width:100%;min-height:44px;padding:9px;border:1px solid #7c644a;border-radius:5px;background:#100e10;color:#fff;font:16px system-ui,sans-serif}input:focus,button:focus-visible,a:focus-visible{outline:2px solid #efcc89;outline-offset:2px}.submit{width:100%;margin-top:12px;background:#842d35;border-color:#d2a15e;color:#fff3dc}.submit:disabled,button:disabled{opacity:.65;cursor:wait}.msg{font-size:13px;overflow-wrap:anywhere;line-height:1.5;color:#f3d7a2;margin:12px 0 0}.hint{font-size:12px;color:#c4b3a2;margin:6px 0 0}footer{text-align:center;border-top:1px solid #6f5332;margin-top:18px;padding-top:14px}a{color:#efcc89}[hidden]{display:none!important}#session{text-align:center}#session button{width:100%;margin-top:12px}
+#discordConnect{background:#5865f2;color:white;border-color:#7d87f7}#discordState{font-size:13px;line-height:1.4;color:#d6c5ae}.connected{color:#8fdaa8!important;font-weight:600}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="auth.js?v=2"></script>
+</head>
+<body>
+<main>
+<header class="brand"><span class="mark" aria-hidden="true">☾</span><h1>ETHEREAL AQ</h1><p>Player account</p></header>
+<section id="account">
+<div class="tabs"><button type="button" id="login" aria-pressed="true">Sign in</button><button type="button" id="register" aria-pressed="false">Create account</button></div>
+<form id="form">
+<div id="ignField" hidden><label for="ign">In-game name</label><input id="ign" autocomplete="nickname" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" disabled><p class="hint">3–20 letters, numbers or underscores.</p></div>
+<label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<div id="confirm" hidden><label for="repeat">Confirm password</label><input id="repeat" type="password" autocomplete="new-password" disabled><p class="hint">Use a unique password with at least 12 characters.</p></div>
+<button type="submit" id="submit" class="submit" disabled>Sign in</button>
+</form>
+</section>
+<section id="session" hidden><p id="welcome"></p><p id="discordState" role="status"></p><button type="button" id="discordConnect" hidden>Connect Discord</button><p class="hint" id="discordHint">You can skip this step and visit the store.</p><p><a href="index.html">Continue to Store</a></p><button type="button" id="logout">Log out</button></section>
+<p id="msg" class="msg" role="status" aria-live="polite"></p>
+<footer><a href="index.html">Back to Store</a></footer>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+ const $ = id => document.getElementById(id);
+ let reg = false, busy = false;
+ const say = t => { $('msg').textContent = t; };
+ const lock = v => {busy=v; ['login','register','submit'].forEach(id => $(id).disabled=v);};
+ function mode(v) {
+  if(busy)return; reg=v;
+  $('login').setAttribute('aria-pressed', String(!v)); $('register').setAttribute('aria-pressed', String(v));
+  $('ignField').hidden=$('confirm').hidden=!v;
+  $('ign').disabled=$('repeat').disabled=!v;
+  $('ign').required=$('repeat').required=v;
+  $('password').autocomplete=v?'new-password':'current-password';
+  $('password').minLength=v?12:1;
+  $('submit').textContent=v?'Create account':'Sign in';
+  $('password').value=$('repeat').value=''; say('');
+ }
+ async function showUser() {
+  const u=await ETH.user();
+  if(!u)throw new Error('Session unavailable. Please sign in again.');
+  $('welcome').textContent='Welcome, '+(u.user_metadata?.ign || u.email || 'player')+'!';
+  const discord=u.identities?.find(identity=>identity.provider==='discord');
+  const name=discord?.identity_data?.full_name || discord?.identity_data?.name || discord?.identity_data?.user_name;
+  $('discordState').textContent=discord?'Discord connected'+(name?' — '+name:''):'Connect your Discord account.';
+  $('discordState').classList.toggle('connected',!!discord);
+  $('discordConnect').hidden=!!discord;
+  $('discordHint').hidden=!!discord;
+  $('account').hidden=true; $('session').hidden=false; say('');
+ }
+ $('login').onclick=()=>mode(false); $('register').onclick=()=>mode(true);
+ $('form').onsubmit=async e=>{
+  e.preventDefault(); if(busy)return;
+  const p=$('password').value; if(reg&&p!==$('repeat').value){say('Passwords do not match.');return;}
+  lock(true);say('Please wait…');
+  try{
+   const d=reg?await ETH.register($('email').value,p,$('ign').value):await ETH.signIn($('email').value,p);
+   $('password').value=$('repeat').value='';
+   if(d.session)await showUser();
+   else if(reg)say('If registration is available for this email, check your inbox for a confirmation link.');
+   else say('Unable to sign in. Please try again.');
+  }catch(err){say(err.message||'Unable to connect. Try again.');}
+  finally{lock(false);}
+ };
+ $('discordConnect').onclick=async()=>{
+  const b=$('discordConnect');
+  b.disabled=true; say('Opening Discord…');
+  try{await ETH.connectDiscord();}
+  catch(err){say(err.message||'Could not connect Discord. Try again.');b.disabled=false;}
+ };
+ $('logout').onclick=async()=>{try{await ETH.logout();$('session').hidden=true;$('account').hidden=false;mode(false);say('Signed out.');}catch(err){say(err.message);}};
+ if(!window.ETH){say('Authentication could not load. Try reloading the page.');return;}
+ lock(true);
+ try{if(await ETH.session())await showUser();}
+ catch(err){say(err.message||'Could not restore your session.');}
+ finally{lock(false);}
+ const query=new URLSearchParams(location.search);
+ const hash=new URLSearchParams(location.hash.slice(1));
+ const oauthError=query.get('error_description') || hash.get('error_description') || query.get('error') || hash.get('error');
+ if(oauthError){
+   say('Discord or account confirmation failed. '+oauthError);
+   history.replaceState(null,'',location.pathname);
+ }
+ window.addEventListener('pageshow',()=>{$('discordConnect').disabled=false;});
+});
+</script>
+</body>
+</html>
