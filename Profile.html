@@ -4,14 +4,14 @@
 header{background:#201919;border-bottom:2px solid #947044;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1,h2,h3{font-family:Georgia,serif;color:var(--gold)}h1{font-size:23px;margin:0}h2{font-size:24px;margin:0 0 14px}h3{font-size:19px;margin:0 0 10px}a{color:var(--gold)}nav{display:flex;gap:14px;flex-wrap:wrap}main{max-width:780px;margin:auto;padding:16px}section{background:var(--panel);border:1px solid var(--line);border-top:3px solid #b59358;border-radius:7px;padding:20px;margin-bottom:16px}.muted,small{color:var(--muted)}.test{color:#f4c88c}button,input,textarea{font:inherit;min-height:44px;border:1px solid #80664a;border-radius:5px;padding:10px;background:#29211c;color:#eee0ce}button{font-weight:600;cursor:pointer}button.primary{background:#7e3035;color:#fff4df;border-color:#ab794b}button:disabled{opacity:.5;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}label{display:block;margin:12px 0 6px}input,textarea{width:100%;font-size:16px}textarea{resize:vertical}.entry{border:1px solid var(--line);border-radius:6px;padding:15px;margin:10px 0;overflow-wrap:anywhere}.entry p{margin:6px 0;white-space:pre-wrap}.total{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);color:var(--gold);font-weight:700}.notice{padding:12px;border:1px solid var(--line);border-radius:5px;overflow-wrap:anywhere}.error{color:#ffb5b5}.ok{color:#a5dbb7}[hidden]{display:none!important}footer{text-align:center;color:var(--muted);padding:16px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.wide{width:100%}
 @media(max-width:550px){main{padding:12px}section{padding:15px}header{padding:14px}nav{font-size:14px}}
 
-.profile-head{display:flex;gap:14px;align-items:center}.avatar{width:62px;height:62px;border:1px solid #9c7e55;border-radius:50%;display:grid;place-items:center;background:#382b27;color:var(--gold);font:700 23px Georgia,serif;flex-shrink:0}.profile-head h2{margin:0 0 5px;overflow-wrap:anywhere}.details{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.detail{border:1px solid var(--line);padding:12px;border-radius:6px;min-width:0;overflow-wrap:anywhere}.detail strong{display:block;margin-top:4px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats strong{font-size:20px;color:var(--gold)}.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.badge{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:5px;padding:5px 8px;display:inline-block}.badge.approved,.badge.completed{color:#a5dbb7;border-color:#659679}.badge.rejected,.badge.refunded,.badge.cancelled,.badge.disputed{color:#ffb5b5}.badge.pending,.badge.submitted{color:#e9c586}.ref{font-family:monospace;font-size:12px;overflow-wrap:anywhere}.orderline{border-top:1px solid var(--line);padding:12px 0 0;margin-top:10px}.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.filters select{font:inherit;min-height:44px;background:#29211c;color:#eee0ce;border:1px solid #80664a;border-radius:5px;padding:10px}.filters input{flex:1;min-width:120px}.testbox{padding:10px;border:1px solid var(--line);border-radius:5px;color:var(--gold)}@media(max-width:420px){.details{grid-template-columns:1fr}}
+.profile-head{display:flex;gap:14px;align-items:center}.avatar{width:62px;height:62px;border:1px solid #9c7e55;border-radius:50%;display:grid;place-items:center;background:#382b27;color:var(--gold);font:700 23px Georgia,serif;flex-shrink:0}.profile-head h2{margin:0 0 5px;overflow-wrap:anywhere}.details{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.detail{border:1px solid var(--line);padding:12px;border-radius:6px;min-width:0;overflow-wrap:anywhere}.detail strong{display:block;margin-top:4px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats strong{font-size:20px;color:var(--gold)}.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.badge{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:5px;padding:5px 8px;display:inline-block}.badge.approved,.badge.completed,.badge.simulated{color:#a5dbb7;border-color:#659679}.badge.rejected,.badge.refunded,.badge.cancelled,.badge.disputed{color:#ffb5b5}.badge.pending,.badge.submitted,.badge.not_simulated{color:#e9c586}.ref{font-family:monospace;font-size:12px;overflow-wrap:anywhere}.orderline{border-top:1px solid var(--line);padding:12px 0 0;margin-top:10px}.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.filters select{font:inherit;min-height:44px;background:#29211c;color:#eee0ce;border:1px solid #80664a;border-radius:5px;padding:10px}.filters input{flex:1;min-width:120px}.testbox{padding:10px;border:1px solid var(--line);border-radius:5px;color:var(--gold)}@media(max-width:420px){.details{grid-template-columns:1fr}}
 </style><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="auth.js?v=7-owner"></script></head><body>
 <header><div><h1>☾ ETHEREAL AQ</h1><small>My Profile · V7</small></div><nav><a href="Store.html">Store</a><a href="Profile.html">My Profile</a><a href="#payments">Payments</a><a href="#orders">My Orders</a><a href="Support.html">Support</a></nav></header>
 <main><p id="notice" class="notice" role="status" aria-live="polite">Checking account…</p><p id="signin" hidden><a href="Login.html">Sign in to continue</a></p>
 <div id="app" hidden>
 <section><div class="profile-head"><div class="avatar" id="avatar" aria-hidden="true"></div><div><h2 id="player"></h2><span class="badge" id="role"></span></div></div><div class="details" id="details"></div><div class="actions"><a href="Login.html">Account settings</a><a id="owner" href="Admin.html" hidden>Owner Panel</a><button id="logout" type="button">Log out</button><button id="refresh" type="button">Refresh</button></div></section>
 <section id="payments"><h2>Payment history</h2><p class="testbox">TEST MODE — no real charges. Approval does not mean that an item was delivered.</p><div class="stats" id="stats"></div><p class="muted">Latest 100 payment batches for your account.</p><div class="filters"><input id="search" type="search" placeholder="Search payments" aria-label="Search payments"><select id="filter" aria-label="Filter payment status"><option value="">All statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="submitted">Submitted</option><option value="rejected">Rejected</option><option value="refunded">Refunded</option><option value="disputed">Disputed</option></select></div><div id="paymentsList"></div></section>
-<section id="orders"><h2>My Orders</h2><p class="muted">Latest 200 orders for your account. Order status is separate from payment status.</p><div id="ordersList"></div></section></div></main><footer>Ethereal AQ · By: Tana</footer>
+<section id="orders"><h2>My Orders</h2><p class="muted">Latest 200 orders for your account. Order, payment and simulated delivery statuses are separate. No real items are delivered in test mode.</p><div id="deliverySummary"></div><div id="ordersList"></div></section></div></main><footer>Ethereal AQ · By: Tana</footer>
 <script>
 'use strict';
 document.addEventListener('DOMContentLoaded',()=>{
@@ -21,32 +21,55 @@ document.addEventListener('DOMContentLoaded',()=>{
  const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n};
  const money=(v,c)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:c}).format(Number(v));
  const date=v=>v?new Date(v).toLocaleString():'—';
- let busy=false,payments=[],orders=[],uid=null,revision=0;
+ let busy=false,payments=[],orders=[],deliveries=null,uid=null,revision=0;
  function say(msg='',cls=''){const n=$('notice');n.textContent=msg;n.className='notice '+cls;n.hidden=!msg}
- function badge(v){const s=String(v||'unknown');const cls=['approved','completed','pending','submitted','rejected','refunded','cancelled','disputed'].includes(s)?s:'';return el('span',s.replaceAll('_',' ').toUpperCase(),'badge '+cls)}
+ function badge(v){const s=String(v||'unknown');const cls=['approved','completed','pending','submitted','rejected','refunded','cancelled','disputed','simulated','not_simulated'].includes(s)?s:'';return el('span',s.replaceAll('_',' ').toUpperCase(),'badge '+cls)}
  function label(p){return p.method==='mercado_pago'?'Mercado Pago · Automatic':p.method==='pix_manual'?'PIX · Manual test':'Other method'}
  function detail(k,v){const n=el('div','','detail');n.append(el('small',k),el('strong',v));return n}
  function pair(k,v){const n=el('div','','line');n.append(el('span',k),badge(v));return n}
  function empty(parent,msg){parent.append(el('p',msg,'muted'))}
- function clear(){payments=[];orders=[];uid=null;$('app').hidden=true;$('owner').hidden=true;for(const id of ['details','stats','paymentsList','ordersList'])$(id).replaceChildren();$('player').textContent=$('role').textContent=$('avatar').textContent='';$('search').value='';$('filter').value=''}
+ function clear(){payments=[];orders=[];deliveries=null;uid=null;$('app').hidden=true;$('owner').hidden=true;for(const id of ['details','stats','paymentsList','ordersList','deliverySummary'])$(id).replaceChildren();$('player').textContent=$('role').textContent=$('avatar').textContent='';$('search').value='';$('filter').value=''}
  async function identity(){if(!window.ETH)throw new Error('Account service unavailable.');const s=await ETH.session();if(!s)throw new Error('Sign in first.');const u=await ETH.user();if(!u||u.id!==s.user.id||!u.email_confirmed_at)throw new Error('Confirmed account required.');return {s,u}}
  async function readRPC(s,name,payload){const r=await fetch(BASE+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store'});if(!r.ok)throw new Error('History unavailable (HTTP '+r.status+').');return r.json()}
  async function myPayments(s){const data=await readRPC(s,'ethereal_payments_v7',{p_action:'my_payments',p_payload:{}});if(!Array.isArray(data)||data.some(p=>p.mode!=='test'||p.currency!=='BRL'||!Array.isArray(p.orders)))throw new Error('Unexpected payment data.');return data}
+ async function myDeliveries(s){
+  try{
+   const rows=await readRPC(s,'ethereal_delivery_v7',{p_action:'my_list',p_payload:{}});
+   if(!Array.isArray(rows)||rows.some(d=>d.mode!=='test'||d.real_delivery!==false||typeof d.order_id!=='string'||typeof d.batch_id!=='string'||!['simulated','not_simulated'].includes(d.simulation_status)))return null;
+   const map=new Map(rows.map(d=>[d.order_id,d]));
+   return map.size===rows.length?map:null;
+  }catch{return null}
+ }
+ function appendDelivery(parent,id,batchId){
+  const d=deliveries?.get(id);
+  if(!d||(batchId&&d.batch_id!==batchId)){
+   parent.append(el('small',deliveries===null?'Simulation status unavailable. Refresh to try again.':'Simulation status not in recent history.','muted'));return;
+  }
+  parent.append(pair('Test delivery',d.simulation_status));
+  if(d.simulation_status==='simulated'){
+   parent.append(el('small','Simulation recorded: '+date(d.simulated_at),'muted'));
+   if(d.payment_status!=='approved')parent.append(el('p','Payment no longer approved. Simulation history retained.','testbox'));
+  }
+ }
  function renderPayments(){
   const list=$('paymentsList');list.replaceChildren();const status=$('filter').value,q=$('search').value.toLowerCase().trim();const rows=payments.filter(p=>(!status||p.status===status)&&[p.id,p.status,label(p),...p.orders.map(o=>o.item_name)].join(' ').toLowerCase().includes(q));
   if(!rows.length)empty(list,payments.length?'No matching payments.':'No test payments yet.');
   for(const p of rows){
    const n=el('article','','entry'),head=el('div','','line');head.append(el('strong',label(p)),badge(p.status));n.append(head,el('p',money(p.amount,p.currency)+' · '+date(p.created_at)),el('small','Batch: '+p.id,'ref'));
-   for(const o of p.orders){const d=el('div','','orderline');d.append(el('strong',o.item_name),el('p',money(o.amount,o.currency)),pair('Order status',o.status));n.append(d)}
+   for(const o of p.orders){const d=el('div','','orderline');d.append(el('strong',o.item_name),el('p',money(o.amount,o.currency)),pair('Order status',o.status));appendDelivery(d,o.id,p.id);n.append(d)}
    list.append(n);
   }
  }
  function renderOrders(){
-  const list=$('ordersList');list.replaceChildren();const map=new Map();for(const p of payments)for(const o of p.orders)map.set(o.id,p);
+  const list=$('ordersList');list.replaceChildren();const summary=$('deliverySummary');summary.replaceChildren();
+  if(deliveries===null)empty(summary,'Delivery history unavailable. Tap Refresh to try again.');
+  else{const stats=el('div','','stats');stats.append(detail('Simulated test deliveries',String([...deliveries.values()].filter(d=>d.simulation_status==='simulated').length)),detail('Not simulated',String([...deliveries.values()].filter(d=>d.simulation_status==='not_simulated').length)));summary.append(stats,el('p','Latest 200 test orders.','muted'));}
+  const map=new Map();for(const p of payments)for(const o of p.orders)map.set(o.id,p);
   if(!orders.length)empty(list,'No orders yet.');
   for(const o of orders){
    const n=el('article','','entry'),head=el('div','','line');head.append(el('strong',o.item_name),el('strong',money(o.amount,o.currency)));n.append(head,el('small',date(o.created_at)),pair('Order status',o.status));
-   const p=map.get(o.id);if(p){n.append(pair('Test payment',p.status),el('p',label(p),'muted'),el('small','Test order — no item delivery.','muted'))}else n.append(el('small','No matching payment in the recent V7 history.','muted'));
+   const p=map.get(o.id),d=deliveries?.get(o.id);
+   if(p||d){n.append(pair('Test payment',p?.status||d.payment_status),el('p',label(p||d),'muted'));appendDelivery(n,o.id,p?.id);n.append(el('small','Test order — no real item delivery.','muted'))}else n.append(el('small','No matching payment in the recent V7 history.','muted'));
    n.append(el('p','Order ID: '+o.id,'ref muted'));list.append(n)
   }
  }
@@ -60,10 +83,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  async function refresh(){if(busy)return;busy=true;const rev=++revision;clear();$('signin').hidden=true;say('Checking account and history…');
   try{
    const {s,u}=await identity();const role=await ETH.role();
-   const [pay,ord]=await Promise.all([myPayments(s),readRPC(s,'ethereal_my_orders_v5',{})]);
+   const [pay,ord,del]=await Promise.all([myPayments(s),readRPC(s,'ethereal_my_orders_v5',{}),myDeliveries(s)]);
    const next=await identity();if(next.u.id!==u.id||rev!==revision)throw new Error('Session changed. Refresh and sign in again.');
    if(!Array.isArray(ord))throw new Error('Order history unavailable.');
-   uid=u.id;payments=pay;orders=ord;renderProfile(u,role);$('app').hidden=false;say();
+   uid=u.id;payments=pay;orders=ord;deliveries=del;renderProfile(u,role);$('app').hidden=false;say();
    if(location.hash==='#payments'||location.hash==='#orders')$(location.hash.slice(1)).scrollIntoView({block:'start'});
   }catch(e){if(rev===revision){clear();say(e.message||'Unable to load account.','error');$('signin').hidden=false}}
   finally{busy=false;if(rev!==revision&&!document.hidden)refresh()}
