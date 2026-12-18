@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Ethereal AQ — Cart Test V7</title><style>
+:root{color-scheme:dark;--gold:#e9c586;--muted:#c5b6a5;--line:#65503c}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#382c26,#151218 65%);min-height:100dvh;color:#f3e7d6;font:16px system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:24px 16px}h1,h2{font-family:Georgia,serif;color:var(--gold);margin:0 0 12px}h1{font-size:28px}h2{font-size:20px}
+section{padding:20px;border:1px solid var(--line);border-radius:8px;background:#211b1b;margin:16px 0}button,a.action{display:block;width:100%;padding:13px 15px;min-height:48px;border-radius:6px;border:1px solid #ae8454;background:#71343a;color:#fff3df;font:600 16px system-ui;text-align:center;text-decoration:none;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.45;cursor:default}a{color:var(--gold)}.muted{color:var(--muted)}.state{padding:12px;background:#161319;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere;white-space:pre-wrap}.good{color:#a5dbb7}.bad{color:#ffb5b5}.price{font-size:24px;font-weight:bold;color:var(--gold)}[hidden]{display:none!important}
+
+header{border-bottom:1px solid var(--line);padding:18px 16px;background:#201919}header>div{max-width:840px;margin:auto}header h1{margin-bottom:3px}main{max-width:840px}nav{display:flex;gap:15px;flex-wrap:wrap;margin-top:14px}.line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.line button{width:auto;margin:0}.item{border:1px solid var(--line);padding:14px;border-radius:6px}.total{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}.methods{display:grid;gap:8px}.method{display:flex;align-items:center;gap:12px;border:1px solid var(--line);padding:14px;border-radius:6px;cursor:pointer}.method input{width:20px;height:20px;accent-color:#e9c586}.method strong,.method small{display:block}.method small{color:var(--muted);margin-top:5px}button.secondary{background:#29211c;border-color:var(--line)}@media(min-width:700px){.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.layout section{margin:0 0 16px}}
+</style><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="auth.js?v=7-owner"></script></head>
+<body><header><div><h1>☾ ETHEREAL AQ</h1><small class="muted">Owner cart · V7</small><nav><a href="Store.html">Store</a><a href="Admin.html">Owner Panel</a><a href="Login.html">My Account</a></nav></div></header>
+<main><p class="state">TEST MODE — Owner only. The public store remains closed. No real money or item delivery.</p>
+<section><h2>Owner connection</h2><button id="health" type="button" class="secondary">Verify connection</button><p id="notice" class="state" role="status" aria-live="polite">Verify your Owner account to start.</p></section>
+<div id="app" hidden>
+<div class="layout"><section><h2>Test catalog</h2><div class="item"><small class="muted">Sword</small><h3 id="product">Ethereal Test Sword</h3><p class="price">R$ 10,00</p><button id="add">Add to cart</button></div></section>
+<section><h2>Shopping cart <span id="count">(0)</span></h2><p id="empty" class="muted">Your cart is empty.</p><div id="line" hidden class="line item"><div><strong>Ethereal Test Sword</strong><p>R$ 10,00 × 1</p></div><button id="remove" class="secondary">Remove</button></div><div class="line total"><strong>Total</strong><strong id="total" class="price">R$ 0,00</strong></div></section></div>
+<section id="checkout" hidden><h2>Checkout</h2><div class="methods"><label class="method"><input type="radio" name="method" id="pix" checked><span><strong>PIX Manual</strong><small>Simulated submission and Owner approval</small></span></label><label class="method"><input type="radio" name="method" id="mp"><span><strong>Mercado Pago</strong><small>Test checkout and automatic status update</small></span></label></div><button id="create">Confirm test order</button><p id="result" class="state" role="status" aria-live="polite">Choose a payment method.</p><button id="submit" hidden>Simulate PIX submission</button><a id="provider" hidden class="action" rel="noopener noreferrer">Open Mercado Pago test checkout</a><a id="admin" hidden class="action" href="Admin.html">View Owner payments</a></section></div></main>
+<script>
+'use strict';
+document.addEventListener('DOMContentLoaded',()=>{
+ const BASE='https://zoqmttmlyabtqeaenaeo.supabase.co';
+ const KEY='sb_publishable_ShOLbEOEiMCM6oWu7HvRzg_yK5bC77e';
+ const REQUEST={pix_manual:"5f45e41b-b357-4c19-9741-f7de2479c88d",mercado_pago:"db3e8159-595e-4387-909d-b2cde323dc1b"};
+ const $=id=>document.getElementById(id);
+ const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+ let uid=null,item=null,added=false,busy=false,batch=null,link=null;
+ const method=()=>$('mp').checked?'mercado_pago':'pix_manual';
+ const tell=(id,message,good=false)=>{$(id).textContent=message;$(id).className='state '+(good?'good':'bad')};
+ function render(){
+  $('app').hidden=!uid;$('line').hidden=!added;$('empty').hidden=added;$('count').textContent=added?'(1)':'(0)';$('total').textContent=added?'R$ 10,00':'R$ 0,00';$('checkout').hidden=!added;
+  $('health').disabled=busy;$('add').disabled=busy||added;$('remove').disabled=busy;$('create').disabled=busy||!added||!uid;$('mp').disabled=$('pix').disabled=busy;
+  $('submit').hidden=!(batch&&batch.method==='pix_manual'&&batch.status==='pending');$('submit').disabled=busy;
+  $('admin').hidden=!batch;$('provider').hidden=!link||busy;if(link)$('provider').href=link;else $('provider').removeAttribute('href');
+ }
+ function reset(){batch=null;link=null;tell('result','Choose a payment method.',true)}
+ async function check(){
+  if(location.origin!=='https://tana-ethereal.github.io'||!window.ETH)throw new Error('Open this page on Ethereal AQ GitHub Pages.');
+  const s=await ETH.session();if(!s)throw new Error('Sign in to your Owner account.');
+  const u=await ETH.user();if(!u||u.id!==s.user.id||!u.email_confirmed_at||await ETH.role()!=='owner')throw new Error('Confirmed Owner account required.');
+  const d=await ETH.admin('snapshot');if(d?.settings?.store_status!=='closed')throw new Error('The public store must stay closed.');
+  const matches=(d.items||[]).filter(i=>i.active===true&&i.name==='Ethereal Test Sword'&&i.currency==='BRL'&&Number(i.price)===10&&uuid(i.id));
+  if(matches.length!==1)throw new Error('R$10 test item unavailable.');
+  return {s,item:{item_id:matches[0].id,price:10}};
+ }
+ async function authorized(){const a=await check();if(a.s.user.id!==uid||a.item.item_id!==item.item_id)throw new Error('Account or item changed. Verify again.');return a.s;}
+ async function post(s,path,body){
+  const r=await fetch(BASE+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error('HTTP '+r.status+' — '+(typeof d.error==='string'?d.error:'Request failed'));return d;
+ }
+ const rpc=(s,action,payload)=>post(s,'/rest/v1/rpc/ethereal_payments_v7',{p_action:action,p_payload:payload});
+ const edge=(s,body)=>post(s,'/functions/v1/mp-create-checkout',body);
+ function validate(b,m){if(!b||!uuid(b.id)||b.mode!=='test'||b.method!==m||b.currency!=='BRL'||Number(b.amount)!==10||!Array.isArray(b.orders)||b.orders.length!==1||b.orders[0].item_id!==item.item_id||Number(b.orders[0].amount)!==10)throw new Error('Unexpected test payment.');return b}
+ function validLink(r,b){if(r.mode!=='test'||r.batch_id!==b.id||r.payment_status!=='pending'||Number(r.amount)!==10||!/^ORDTST[A-Z0-9]{26}$/.test(r.provider_order_id||'')||typeof r.checkout_url!=='string')return false;const base='https://www.mercadopago.com.br/checkout/v1/redirect?order_id='+r.provider_order_id;const prefix=base+'&pref_id=3947673214-';return r.checkout_url===base||(r.checkout_url.startsWith(prefix)&&uuid(r.checkout_url.slice(prefix.length)));}
+ function show(b){batch=b;tell('result','Test payment: '+b.status.toUpperCase()+'\nBatch: '+b.id+'\nTotal: R$ 10,00',true)}
+ $('health').onclick=async()=>{if(busy)return;busy=true;uid=null;item=null;added=false;reset();render();try{const a=await check();uid=a.s.user.id;item=a.item;tell('notice','Owner verified. Test catalog available.',true)}catch(e){tell('notice',e.message)}finally{busy=false;render()}};
+ $('add').onclick=()=>{if(!busy&&uid){added=true;reset();render()}};
+ $('remove').onclick=()=>{if(!busy){added=false;reset();render()}};
+ $('pix').onchange=$('mp').onchange=()=>{reset();render()};
+ $('create').onclick=async()=>{if(busy||!uid||!added)return;const m=method();if(!confirm('Create or recover this R$10 test order? No real payment.'))return;busy=true;reset();render();try{
+  const s=await authorized();
+  if(m==='mercado_pago'){const h=await edge(s,{action:'health'});if(h.mode!=='test'||h.ready!==true||h.quality_revision!==true)throw new Error('Mercado Pago test environment unavailable.');}
+  const payload={request_id:REQUEST[m],method:m,items:[item]};
+  const b=validate(await rpc(s,'checkout',payload),m);show(b);
+  if(m==='mercado_pago'&&b.status==='pending'){const r=await edge(s,{action:'create',request_id:REQUEST[m],items:[item]});if(!validLink(r,b))throw new Error('Unverified Mercado Pago test link.');link=r.checkout_url;}
+ }catch(e){link=null;tell('result',e.message+' — retry the same method to recover the test order.')}finally{busy=false;render()}};
+ $('submit').onclick=async()=>{if(busy||!batch||batch.method!=='pix_manual'||batch.status!=='pending')return;if(!confirm('Simulate PIX submission? No real transfer.'))return;busy=true;render();try{const s=await authorized(),id=batch.id,b=validate(await rpc(s,'submit_pix_test',{id}),'pix_manual');if(b.id!==id||b.status!=='submitted')throw new Error('Unexpected submission status.');show(b);}catch(e){batch=null;tell('result',e.message+' — confirm the same test order to recover.')}finally{busy=false;render()}};
+ render();
+});
+</script></body></html>
