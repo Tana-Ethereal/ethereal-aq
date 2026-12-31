@@ -121,7 +121,7 @@ html body #pager button:focus-visible{outline:2px solid #e6b94f;outline-offset:3
       <span class="eaProfileMonogram" aria-hidden="true">E</span><span class="eaProfileCaption">Account</span><span aria-hidden="true" class="eaProfileChevron">⌄</span>
     </button>
     <div id="eaProfileMenu" hidden>
-      <div class="eaProfileIntro"><span class="eaProfileMonogram" aria-hidden="true">E</span><div><strong id="eaAccountDisplayName">Guest</strong><small id="eaAccountState">Not signed in</small><small id="eaDiscordMenuLine" hidden><span>Discord:</span> <span id="eaDiscordMenuName" data-user-content="true"></span></small></div></div>
+      <div class="eaProfileIntro"><span class="eaProfileMonogram" aria-hidden="true">E</span><div class="eaProfileIntroDetails"><strong id="eaAccountDisplayName">Guest</strong><span id="eaProfileBadge" class="eaRoleBadge" data-user-content="true" hidden></span><small id="eaAccountState">Not signed in</small><small id="eaDiscordMenuLine" hidden><span>Discord:</span> <span id="eaDiscordMenuName" data-user-content="true"></span></small></div></div>
       <div class="eaProfileActions">
         <button id="eaRecordsOpen" type="button" class="eaProfileItem" aria-pressed="false" aria-controls="eaRecords"><span class="eaProfileSymbol" aria-hidden="true">▤</span><span id="eaRecordsNavLabel">My Records</span></button>
         <button id="eaPreferencesOpen" type="button" class="eaProfileItem" aria-haspopup="dialog" aria-controls="eaPreferences" aria-expanded="false"><span class="eaProfileSymbol" aria-hidden="true">⚙︎</span><span>Settings</span></button>
@@ -256,6 +256,7 @@ html body #pager button:focus-visible{outline:2px solid #e6b94f;outline-offset:3
     <div class="eaRecordsIdentity">
       <h3 id="eaRecordsName" data-user-content="true"></h3>
       <div class="eaRecordsChips">
+        <span id="eaRecordsBadge" class="eaRoleBadge" data-user-content="true" hidden></span>
         <span id="eaRecordsMember" hidden></span>
         <span id="eaRecordsDiscord" hidden><span>Discord:</span> <span id="eaRecordsDiscordName" data-user-content="true"></span></span>
       </div>
@@ -1208,9 +1209,19 @@ html[data-ea-theme=dark] #eaAccount #eaDiscordDisconnect{color:#ffb9b6}
   else{$('eaPreferences').insertBefore(shared,$('eaPreferencesDone'));$('eaAccountPrefs').hidden=true}
  }
  function passwordControls(){const available=passwordAvailable(verified);$('eaPasswordForm').hidden=!available;$('eaPasswordUnavailable').hidden=available}
+ // Role labels are display-only; do not grant permissions based on these badges.
+ // Read the admin-managed application metadata from the verified Auth user,
+ // never a nickname, user_metadata, browser storage, or an editable profile field.
+ const badgeLabels=Object.freeze({owner:'Owner',support:'Support',member:'Member'});
+ function accountBadge(node,shown){
+  const configured=verified?.app_metadata?.ethereal_shop_badge;
+  const role=shown&&['owner','support','member'].includes(configured)?configured:'member';
+  node.hidden=!shown;node.textContent=shown?badgeLabels[role]:'';
+  node.dataset.badge=shown?role:'';
+ }
  function recordIdentity(n,avatar,discord){
   const shown=Boolean(verified&&recordAuth==='authenticated');
-  const root=$('eaRecordsProfile');root.hidden=!shown;
+  const root=$('eaRecordsProfile');root.hidden=!shown;accountBadge($('eaRecordsBadge'),shown);
   const avatarNode=$('eaRecordsAvatar');
   avatarNode.textContent=shown&&n?Array.from(n.trim())[0].toUpperCase():'EA';
   if(shown&&avatar){const img=document.createElement('img');img.alt='';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=avatar;avatarNode.append(img)}
@@ -1232,7 +1243,11 @@ html[data-ea-theme=dark] #eaAccount #eaDiscordDisconnect{color:#ffb9b6}
   const text=$('eaAccountDisplayName');
   text.textContent=verified?(n||'Account'):'Guest';
   text.dataset.userContent=n&&verified?'true':'false';
-  $('eaAccountState').textContent=verified?'Signed in':'Not signed in';
+  const signed=Boolean(verified&&recordAuth==='authenticated');
+  text.dataset.signed=String(signed);
+  accountBadge($('eaProfileBadge'),signed);
+  $('eaAccountState').hidden=signed;
+  $('eaAccountState').textContent=signed?'Signed in':recordAuth==='checking'?'Checking your account…':'Not signed in';
   const initials=verified&&n?Array.from(n.trim())[0].toUpperCase():'E';
   const identity=discordIdentity(verified), avatar=discordAvatar(identity), discord=discordName(identity);
   for(const el of document.querySelectorAll('#eaNavTools .eaProfileMonogram')){
@@ -1657,6 +1672,25 @@ html[data-ea-theme=dark] #eaRecordsDiscord{color:#c7caff}
 #eaMenuThemeRow #eaThemeOpen svg{width:22px;height:22px;display:block}
 #eaRecordsLoadMore,#eaRecordsRetry{min-height:44px;font:600 14px system-ui,sans-serif}
 @media(max-width:440px){#eaRecords{padding:14px!important}.eaRecordsMetrics{grid-template-columns:1fr!important}#eaRecords .eaRecordsMetric{padding:13px 15px;gap:5px}#eaRecords .eaRecordsMetric>strong{font-size:25px}#eaRecords .eaRecordsTop{align-items:flex-start}#eaRecordsBack{width:auto!important}.eaRecordsProfile{padding:12px!important;gap:11px!important}#eaRecordsAvatar{height:55px;width:55px;border-radius:16px}}
+</style>
+
+
+<style id="ea-profile-badge-style">
+/* Ethereal identity: native avatar, celestial lettering, compact status badge. */
+#eaProfileMenu .eaProfileIntro{gap:12px;padding:10px 5px 15px;align-items:center}
+#eaProfileMenu .eaProfileIntro .eaProfileMonogram{width:54px;height:54px;flex-basis:54px;border:2px solid #c4a161;border-radius:50%;box-shadow:0 0 0 3px #b59b6214}
+#eaProfileMenu .eaProfileIntroDetails{min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+#eaProfileMenu #eaAccountDisplayName{display:block;font:700 19px/1.25 system-ui,sans-serif;color:inherit;max-width:100%;overflow-wrap:anywhere}
+#eaProfileMenu #eaAccountDisplayName[data-signed=true]{color:#155b86}
+html[data-ea-theme=dark] #eaProfileMenu #eaAccountDisplayName[data-signed=true]{color:#8bd0f5}
+#eaProfileMenu .eaRoleBadge,#eaRecords .eaRoleBadge{display:inline-flex;align-items:center;max-width:100%;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.035em;padding:5px 11px;border:1px solid #937537;border-radius:999px;background:#b59b6215;color:#745421;white-space:normal}
+#eaProfileMenu .eaRoleBadge[data-badge=owner],#eaRecords .eaRoleBadge[data-badge=owner]{color:#643a9c;border-color:#9d79d5;background:#9d79d51c}
+#eaProfileMenu .eaRoleBadge[data-badge=member],#eaRecords .eaRoleBadge[data-badge=member]{color:#405c72;border-color:#7d9bac;background:#7d9bac15}
+html[data-ea-theme=dark] #eaProfileMenu .eaRoleBadge,html[data-ea-theme=dark] #eaRecords .eaRoleBadge{color:#f1ce83;border-color:#bc9a54}
+html[data-ea-theme=dark] #eaProfileMenu .eaRoleBadge[data-badge=owner],html[data-ea-theme=dark] #eaRecords .eaRoleBadge[data-badge=owner]{color:#dbc8fa;border-color:#b495e2}
+html[data-ea-theme=dark] #eaProfileMenu .eaRoleBadge[data-badge=member],html[data-ea-theme=dark] #eaRecords .eaRoleBadge[data-badge=member]{color:#b9d8ea;border-color:#7d9bac}
+#eaProfileMenu #eaDiscordMenuLine{margin:0;font:500 11px/1.45 system-ui,sans-serif;max-width:100%;overflow-wrap:anywhere}
+#eaProfileMenu .eaRoleBadge[hidden],#eaRecords .eaRoleBadge[hidden],#eaProfileMenu #eaAccountState[hidden]{display:none!important}
 </style>
 
 </body></html>
